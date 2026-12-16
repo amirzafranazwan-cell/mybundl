@@ -35,9 +35,9 @@ const useStyles = makeStyles(theme => ({
     padding: '16px',
     margin: '16px 0px',
     display: 'flex',
-    backgroundColor: '#93c5ae3d',
+    backgroundColor: '#e2e0da',
     fontSize: '1.3em',
-    color: '#375a53',
+    color: '#0d0d0d',
   },
   media: {
     height: 300,
@@ -48,7 +48,7 @@ const useStyles = makeStyles(theme => ({
     verticalAlign: 'sub'
   },
   link:{
-    color: '#3e4c54b3',
+    color: '#6f6c65',
     fontSize: '0.9em'
   },
   itemInfo:{

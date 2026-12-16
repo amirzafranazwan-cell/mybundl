@@ -45,7 +45,7 @@ const useStyles = makeStyles(theme => ({
   tileTitle: {
     fontSize:'1.1em',
     marginBottom:'5px',
-    color:'rgb(189, 222, 219)',
+    color:'#e2e0da',
     display:'block'
   }
 }))

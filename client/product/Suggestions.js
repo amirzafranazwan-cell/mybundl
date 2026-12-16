@@ -62,7 +62,7 @@ const useStyles = makeStyles(theme => ({
     marginBottom: '5px'
   },
   subheading: {
-    color: 'rgba(88, 114, 128, 0.67)'
+    color: '#3b3a37'
   },
   actions: {
     float: 'right',

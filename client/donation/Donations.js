@@ -64,7 +64,7 @@ export default function Donations() {
           <h2 style={{marginTop: 14}}>Free shirts,<br/>good karma.</h2>
         </div>
         <div>
-          <p style={{color: '#d6dfd2'}}>Got clothes that still have life in them? Give them to another student for free. Claim something you like, then meet the giver to pick it up.</p>
+          <p style={{color: '#cfcdc7'}}>Got clothes that still have life in them? Give them to another student for free. Claim something you like, then meet the giver to pick it up.</p>
           <div style={{display: 'flex', gap: 10, flexWrap: 'wrap'}}>
             <Link to="/donations/new" className="mb-btn light"><AddIcon style={{fontSize: 18}}/> Give an item</Link>
             <span className="mb-hero-trust" style={{margin: 0, alignSelf: 'center'}}>

@@ -27,7 +27,7 @@ const useStyles = makeStyles(theme => ({
   listQty: {
     margin: 0,
     fontSize: '0.9em',
-    color: '#5f7c8b'
+    color: '#0d0d0d'
   },
   textField: {
     width: '160px',

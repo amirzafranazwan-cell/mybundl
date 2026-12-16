@@ -51,7 +51,7 @@ const Menu = withRouter(({history, location}) => {
 
   const user = jwt && jwt.user
   const path = location.pathname
-  const dark = path === '/' ? ' dark' : ''
+  const dark = ' dark' // dark header on every page, like the front page
 
   return (
     <>

@@ -118,7 +118,7 @@ export default function Donation({match, history}) {
             )}
             {status === 'reserved' && isDonor && (
               <>
-                <button className="mb-btn green" disabled={busy} onClick={() => run(markGiven, 'Marked as given. Thank you!')}><CheckIcon style={{fontSize: 18}}/> Mark as given</button>
+                <button className="mb-btn green" disabled={busy} onClick={() => run(markGiven, 'Marked as given. Thank you!')}><CheckIcon className="mb-pop" style={{fontSize: 18}}/> Mark as given</button>
                 <button className="mb-btn ghost" disabled={busy} onClick={() => run(release, 'The item is up for grabs again.')}>Release claim</button>
               </>
             )}

@@ -42,11 +42,11 @@ const useStyles = makeStyles(theme => ({
   },
   icon: {
     verticalAlign: 'sub',
-    color: '#738272',
+    color: '#6f6c65',
     fontSize: '0.9em'
   },
   link: {
-    color: '#4d6538',
+    color: '#0d0d0d',
     textShadow: '0px 2px 12px #ffffff',
     cursor:'pointer'
   }
@@ -97,7 +97,7 @@ export default function Categories(props){
           <div className={classes.root}>
             <GridList className={classes.gridList} cols={4}>
               {props.categories.map((tile, i) => (
-                <GridListTile key={i} className={classes.tileTitle} style={{height: '64px', backgroundColor: selected == tile? 'rgba(95, 139, 137, 0.56)':'rgba(95, 124, 139, 0.32)'}}>
+                <GridListTile key={i} className={classes.tileTitle} style={{height: '64px', backgroundColor: selected == tile? 'rgba(13,13,13,0.08)':'rgba(13,13,13,0.06)'}}>
                   <span className={classes.link} onClick={listbyCategory(tile)}>{tile}  <Icon className={classes.icon}>{selected == tile && 'arrow_drop_down'}</Icon></span>
                 </GridListTile>
               ))}

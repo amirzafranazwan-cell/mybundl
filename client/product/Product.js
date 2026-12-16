@@ -30,9 +30,9 @@ const useStyles = makeStyles(theme => ({
     padding: '16px',
     margin: '16px 0px',
     display: 'flex',
-    backgroundColor: '#93c5ae3d',
+    backgroundColor: '#e2e0da',
     fontSize: '1.3em',
-    color: '#375a53',
+    color: '#0d0d0d',
   },
   media: {
     height: 200,
@@ -44,7 +44,7 @@ const useStyles = makeStyles(theme => ({
     verticalAlign: 'sub'
   },
   link:{
-    color: '#3e4c54b3',
+    color: '#6f6c65',
     fontSize: '0.9em'
   },
   addCart: {
@@ -52,7 +52,7 @@ const useStyles = makeStyles(theme => ({
     height: '35px',
     padding: '10px 12px',
     borderRadius: '0.25em',
-    backgroundColor: '#5f7c8b'
+    backgroundColor: '#0d0d0d'
   },
   action: {
     margin: '8px 24px',

@@ -37,12 +37,12 @@ const useStyles = makeStyles(theme => ({
     margin: '8px'
   },
   info: {
-    color: 'rgba(83, 170, 146, 0.82)',
+    color: '#0d0d0d',
     fontSize: '0.95rem',
     display: 'inline'
   },
   thanks:{
-    color: 'rgb(136, 183, 107)',
+    color: '#6f6c65',
     fontSize: '0.9rem',
     fontStyle: 'italic'
   },
@@ -76,12 +76,12 @@ const useStyles = makeStyles(theme => ({
     float: 'right',
     marginRight: '40px',
     fontSize: '1.5em',
-    color: 'rgb(72, 175, 148)'
+    color: '#0d0d0d'
   },
   itemShop: {
     display: 'block',
     fontSize: '1em',
-    color: '#78948f'
+    color: '#6f6c65'
   },
   checkout: {
     float: 'right',
@@ -89,7 +89,7 @@ const useStyles = makeStyles(theme => ({
   },
   total: {
     fontSize: '1.2em',
-    color: 'rgb(53, 97, 85)',
+    color: '#0d0d0d',
     marginRight: '16px',
     fontWeight: '600',
     verticalAlign: 'bottom'

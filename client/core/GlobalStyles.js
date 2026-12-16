@@ -4,22 +4,23 @@ import React from 'react'
 // so changing the brand color is a one-line change.
 const css = `
 :root{
-  --ink:#111111;
-  --ink-2:#3a3a3a;
-  --muted:#77746c;
-  --line:#e8e5dd;
-  --bg:#f7f6f2;
-  --card:#ffffff;
-  --tile:#efede7;
-  --green:#1f3d2b;
-  --green-2:#2f5a40;
-  --green-soft:#e3ebe2;
-  --cream:#f3efe4;
-  --sale:#c8553d;
-  --star:#f2a93b;
-  --radius:18px;
-  --serif:"DM Serif Display", Georgia, serif;
-  --sans:"Inter", "Roboto", "Helvetica", Arial, sans-serif;
+  /* streetwear / minimalist: black + off-white (same as the front page) */
+  --ink:#0d0d0d;
+  --ink-2:#3b3a37;
+  --muted:#6f6c65;
+  --line:#d6d4cd;
+  --bg:#ecebe6;
+  --card:#f4f3ef;
+  --tile:#e2e0da;
+  --green:#0d0d0d;      /* accent (was green) */
+  --green-2:#333333;
+  --green-soft:#e2e0da;
+  --cream:#ecebe6;
+  --sale:#b23a2a;
+  --star:#0d0d0d;
+  --radius:0px;
+  --serif:"Archivo", "Inter", Arial, sans-serif;
+  --sans:"Archivo", "Inter", "Roboto", Arial, sans-serif;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
@@ -315,7 +316,91 @@ img{display:block;max-width:100%}
 .mbx-band-brand .mark{font:900 44px var(--x-font);letter-spacing:-.04em;padding-right:22px;border-right:1px solid #555}
 .mbx-band p{margin:0;padding-left:36px;border-left:1px solid #444;font:600 12px/1.8 var(--x-font);letter-spacing:.2em;text-transform:uppercase;color:#cfcdc7}
 
-.mbx ~ .mb-footer{margin-top:0;background:#000}
+.mbx ~ .mb-footer{margin-top:0}
+
+/* =========================================================
+   SITE-WIDE STREETWEAR THEME (applies the front page look
+   to every other page)
+   ========================================================= */
+body{background:var(--bg)}
+/* headings: heavy uppercase grotesk instead of serif */
+.mb-serif,.mb-page-title,.mb-section-head h2,.mb-profile-name,.mb-empty h3,.mb-band h2,.mb-promo h3{font-family:"Archivo",var(--sans);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.mb-page-title{font-size:clamp(44px,6vw,76px);line-height:.92}
+.mb-section-head h2{font-size:30px}
+.mb-section-head p,.mb-muted{color:var(--muted)}
+.mb-profile-name{font-size:42px;line-height:.95}
+/* buttons: square, uppercase, letter-spaced */
+.mb-btn{border-radius:0;height:44px;padding:0 22px;font:700 11.5px "Archivo",var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.mb-btn.sm{height:36px;padding:0 14px;font-size:10.5px}
+.mb-btn:hover{transform:none;background:#333}
+.mb-btn.ghost{border-color:var(--ink);color:var(--ink)}
+.mb-btn.ghost:hover{background:var(--ink);color:#fff}
+.mb-btn.light{background:#fff;color:var(--ink);border-color:#fff}
+.mb-btn.light:hover{background:transparent;color:#fff}
+.mb-icon-btn{border-radius:0}
+.mb-badge{border-radius:0;background:#fff;color:#0d0d0d}
+/* chips become thin outlined filters */
+.mb-chip{border-radius:0;background:transparent;border-color:transparent;height:34px;padding:0 12px;font:600 11px "Archivo",var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mb-chip:hover{color:var(--ink);border-color:transparent}
+.mb-chip.active{background:transparent;color:var(--ink);border-color:var(--ink)}
+.mb-tag{border-radius:0;box-shadow:none;font:700 10px "Archivo",var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:5px 8px}
+.mb-tag.green,.mb-tag.dark{background:var(--ink);color:#fff}
+/* inputs */
+.mb-search{border-radius:0;background:#fff}
+.mb-search button{border-radius:0;font:700 10.5px "Archivo",var(--sans);letter-spacing:.14em;text-transform:uppercase}
+/* cards: flat, image on a grey tile, no rounded corners */
+.mb-card{background:transparent;border:0;padding:0;border-radius:0}
+.mb-card:hover{box-shadow:none;transform:none}
+.mb-card-media{border-radius:0;background:var(--tile)}
+.mb-card-body{padding:12px 0 0}
+.mb-card-title{font:600 13.5px "Archivo",var(--sans)}
+.mb-price{font:700 14px "Archivo",var(--sans)}
+.mb-bid-box{border-radius:0;background:var(--tile)}
+.mb-countdown div{border-radius:0;background:rgba(13,13,13,.85)}
+.mb-live{border-radius:0}
+.mb-live.soon{background:#fff;color:var(--ink)}
+/* shops */
+.mb-shop-card{border-radius:0;background:var(--card);border-color:var(--line)}
+.mb-shop-card:hover{box-shadow:none;transform:none;border-color:var(--ink)}
+.mb-shop-preview div{border-radius:0}
+.mb-shop-name{font:800 17px "Archivo",var(--sans);text-transform:uppercase;letter-spacing:.02em}
+/* banners & patterns: dark concrete instead of green */
+.mb-pattern{background-color:#141414;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 120px),radial-gradient(ellipse at 65% 35%,#3a3936 0%,#1a1a19 55%,#0d0d0d 100%);background-size:auto,cover}
+.mb-profile-banner,.mb-banner-pick{border-radius:0}
+.mb-profile-head .mb-avatar{border-color:var(--bg)}
+.mb-avatar{background:var(--ink)}
+/* profile parts */
+.mb-stats{border-radius:0;background:var(--card)}
+.mb-stats b{font-family:"Archivo",var(--sans);font-weight:800}
+.mb-stats span{text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;font-weight:600}
+.mb-rate{border-radius:0;background:var(--card)}
+.mb-tabs button{font:700 11.5px "Archivo",var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.mb-tabs button em{border-radius:0;background:var(--ink);color:#fff}
+.mb-ig{gap:4px}
+.mb-ig a{border-radius:0}
+.mb-panel{border-radius:0;background:var(--card)}
+.mb-empty{border-radius:0;background:transparent;border-color:#c9c6be}
+.mb-form-card{border-radius:0;background:var(--card)}
+.mb-band{border-radius:0;background:var(--ink)}
+.mb-promo{border-radius:0}
+/* header & footer always dark, like the front page */
+.mb-footer{background:#000;color:#bdbab3}
+.mb-footer a{color:#bdbab3}
+.mb-footer h4{font:700 11px "Archivo",var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.mb-footer .mb-logo-mark{background:#fff!important;color:#000!important;border-radius:0}
+.mb-logo-mark{border-radius:0}
+.mb-logo-text{font-family:"Archivo",var(--sans);font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:18px}
+.mb-user-pill{border-radius:0}
+
+/* ---------- older Material-UI pages (product, cart, sign in, seller) ---------- */
+.MuiPaper-root{background:var(--card);box-shadow:none!important;border:1px solid var(--line);border-radius:0}
+.MuiCardMedia-root{background-color:var(--tile)}
+.MuiTypography-h5,.MuiTypography-h6,.MuiCardHeader-title{font-family:"Archivo",var(--sans);font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.MuiButton-root{border-radius:0;letter-spacing:.14em;text-transform:uppercase;font-size:11.5px;box-shadow:none}
+.MuiButton-containedPrimary{background:var(--ink);color:#fff}
+.MuiOutlinedInput-root,.MuiInputBase-root{border-radius:0}
+.MuiGridListTile-tile,.MuiAvatar-root.MuiAvatar-square{border-radius:0}
+.MuiDivider-root{background-color:var(--line)}
 
 /* dark header on the front page */
 .mb-topbar.dark{background:#000;color:#cfcdc7;letter-spacing:.14em;text-transform:uppercase;font-size:10.5px}
@@ -333,6 +418,113 @@ img{display:block;max-width:100%}
 .mb-header.dark .mb-nav a:hover{background:transparent;color:#fff}
 .mb-header.dark .mb-nav a.active{background:transparent;color:#fff;box-shadow:inset 0 -2px 0 #fff}
 .mb-header.dark .mb-nav .sell{background:#fff;color:#111}
+
+/* =========================================================
+   INTERACTIONS: hover + click animations
+   ========================================================= */
+@keyframes mbpop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+@keyframes mbfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes mbnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.mb-pop{animation:mbpop .38s cubic-bezier(.2,.8,.2,1)}
+.mb-page,.mbx{animation:mbfade .45s ease both}
+
+/* buttons: colour sweeps in from the left, icon slides, button presses down on click */
+.mb-btn,.mbx-btn{--bg-c:var(--ink);--sweep:#fff;--sweep-text:var(--ink);position:relative;background:var(--bg-c);box-shadow:inset 0 0 0 0 var(--sweep);transition:box-shadow .45s cubic-bezier(.2,.8,.2,1),color .3s ease,border-color .3s ease,transform .12s ease,opacity .2s}
+.mb-btn:hover:not(:disabled),.mbx-btn:hover{background:var(--bg-c);box-shadow:inset 1200px 0 0 0 var(--sweep);color:var(--sweep-text);border-color:var(--ink);transform:none}
+.mb-btn:active:not(:disabled),.mbx-btn:active{transform:scale(.95)}
+.mb-btn svg,.mbx-btn svg,.mbx-link svg{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.mb-btn:hover:not(:disabled) svg,.mbx-btn:hover svg,.mbx-link:hover svg{transform:translateX(4px)}
+.mb-btn.ghost{--bg-c:transparent;--sweep:var(--ink);--sweep-text:#fff}
+.mb-btn.light{--bg-c:#fff;--sweep:var(--ink);--sweep-text:#fff;border-color:#fff}
+.mb-btn.light:hover{border-color:#fff}
+.mbx-btn{--bg-c:transparent;--sweep:#fff;--sweep-text:#0d0d0d}
+.mbx-btn:hover{border-color:#fff}
+.mbx-btn.solid{--bg-c:#0d0d0d;--sweep:#fff;--sweep-text:#0d0d0d}
+.mbx-btn.solid:hover{border-color:#0d0d0d}
+.mb-header.dark .mb-btn:not(.ghost){--bg-c:#fff;--sweep:#2c2c2a;--sweep-text:#fff;background:var(--bg-c)}
+.mb-header.dark .mb-btn:not(.ghost):hover{border-color:#fff}
+.mb-header.dark .mb-btn.ghost{--bg-c:transparent;--sweep:#fff;--sweep-text:#111}
+.mb-header.dark .mb-btn.ghost:hover{border-color:#fff}
+.mb-header.dark .mb-search button{transition:background .25s,color .25s,transform .12s}
+.mb-header.dark .mb-search button:hover{background:#cfcdc7}
+.mb-search button:active{transform:scale(.94)}
+.mb-search{transition:border-color .25s,box-shadow .25s}
+.mb-search:focus-within{border-color:#8a877f;box-shadow:0 0 0 3px rgba(138,135,127,.25)}
+
+/* text links with arrows */
+.mbx-link{transition:opacity .2s,letter-spacing .3s}
+.mbx-link:hover{opacity:1;letter-spacing:.22em}
+
+/* header: nav underline grows from the centre */
+.mb-header.dark .mb-nav a{position:relative;transition:color .25s}
+.mb-header.dark .mb-nav a:not(.sell):after{content:"";position:absolute;left:16px;right:16px;bottom:4px;height:2px;background:#fff;transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.mb-header.dark .mb-nav a:not(.sell):hover:after,.mb-header.dark .mb-nav a.active:after{transform:scaleX(1)}
+.mb-header.dark .mb-nav a.active{box-shadow:none}
+.mb-header.dark .mb-nav .sell{transition:background .25s,transform .12s}
+.mb-header.dark .mb-nav .sell:hover{background:#cfcdc7;color:#111}
+.mb-nav a:active{transform:scale(.95)}
+.mb-icon-btn{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .25s,background .25s}
+.mb-icon-btn:hover{transform:translateY(-2px);border-color:#fff}
+.mb-icon-btn:active{transform:scale(.9)}
+.mb-icon-btn:hover .mb-badge{animation:mbpop .4s}
+.mb-user-pill{transition:border-color .25s}
+.mb-user-pill:hover{border-color:#fff!important}
+.mb-user-pill .mb-avatar,.mb-logo-mark{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.mb-user-pill:hover .mb-avatar{transform:scale(1.08)}
+.mb-logo:hover .mb-logo-mark{transform:rotate(-10deg) scale(1.05)}
+
+/* filters / chips / tabs: underline slides in */
+.mb-chip,.mbx-filters button{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:50% calc(100% - 6px);background-size:0 1px;transition:background-size .3s cubic-bezier(.2,.8,.2,1),color .2s,border-color .2s,transform .12s}
+.mb-chip:hover,.mbx-filters button:hover{background-size:calc(100% - 24px) 1px}
+.mb-chip.active,.mbx-filters button.active{background-size:0 1px}
+.mb-chip:active,.mbx-filters button:active{transform:scale(.94)}
+.mb-tabs button{transition:color .2s,border-color .3s}
+.mb-tabs button:hover{color:var(--ink);border-bottom-color:#bdbab3}
+.mb-tabs button.active:hover{border-bottom-color:var(--ink)}
+.mb-tabs button:active{transform:translateY(1px)}
+
+/* product cards & tiles */
+.mb-card-media:after,.mbx-item-media:after{content:"";position:absolute;inset:0;background:rgba(13,13,13,0);transition:background .3s;pointer-events:none}
+.mb-card:hover .mb-card-media:after,.mbx-item:hover .mbx-item-media:after{background:rgba(13,13,13,.06)}
+.mbx-item-row svg{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.mbx-item:hover .mbx-item-row svg{transform:translateX(5px)}
+.mbx-item:active .mbx-item-media img,.mb-card-media:active img{transform:scale(.98)}
+.mbx-tile-text b{transition:letter-spacing .35s cubic-bezier(.2,.8,.2,1)}
+.mbx-tile:hover .mbx-tile-text b{letter-spacing:.2em}
+.mbx-tile-text span svg{transition:transform .35s}
+.mbx-tile:hover .mbx-tile-text span svg{animation:mbnudge .8s ease infinite}
+.mbx-tile:active{transform:scale(.985)}
+.mbx-tile{transition:transform .12s}
+.mb-shop-card .mb-avatar{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.mb-shop-card:hover .mb-avatar{transform:scale(1.06) rotate(-4deg)}
+.mb-shop-card:hover .mb-btn{box-shadow:inset 1200px 0 0 0 var(--sweep);color:var(--sweep-text)}
+.mb-shop-card:active{transform:scale(.99)}
+.mb-shop-preview img{transition:transform .4s}
+.mb-shop-card:hover .mb-shop-preview img{transform:scale(1.08)}
+.mb-ig a:active{transform:scale(.97)}
+.mb-ig a{transition:transform .12s}
+.mb-stars.input button{transition:transform .15s cubic-bezier(.2,.8,.2,1)}
+.mb-stars.input button:active{transform:scale(.8)}
+.mb-hero-trust span,.mbx-trust div svg{transition:transform .3s}
+.mbx-trust div:hover svg{transform:translateY(-3px) rotate(-6deg)}
+
+/* footer links slide right */
+.mb-footer a{transition:color .2s,transform .25s}
+.mb-footer a:hover{transform:translateX(4px)}
+
+/* older Material-UI buttons */
+.MuiButton-root,.MuiIconButton-root{transition:background-color .25s,color .25s,transform .12s!important}
+.MuiButton-root:active,.MuiIconButton-root:active{transform:scale(.94)}
+.MuiButton-containedPrimary:hover{background:#333}
+.MuiIconButton-root:hover{transform:translateY(-1px)}
+
+/* keyboard focus stays visible */
+.mb-btn:focus-visible,.mbx-btn:focus-visible,.mb-chip:focus-visible,.mbx-filters button:focus-visible,.mb-icon-btn:focus-visible,.mb-nav a:focus-visible,.mb-tabs button:focus-visible{outline:2px solid #8a877f;outline-offset:3px}
+
+/* people who turn off animations in their system settings get none */
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+}
 
 @media (max-width:1024px){
   .mbx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
