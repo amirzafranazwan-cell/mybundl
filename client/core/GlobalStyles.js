@@ -275,6 +275,18 @@ img{display:block;max-width:100%}
 .mbx-drops-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.2)}
 .mbx-drops-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e3e2dd 0%,transparent 18%,transparent 82%,#dcdad4 100%)}
 .mbx-drops-photo .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b9b6ae}
+
+/* model photo (cut-out PNG) in the hero and in Fresh drops */
+.mbx-hero-spot{position:absolute;left:24%;top:-10%;width:46%;height:130%;background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.16),rgba(255,255,255,0) 62%);pointer-events:none}
+.mbx-hero-model{position:absolute;top:34px;left:31%;height:172%;width:auto;max-width:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) contrast(1.04);animation:mbmodel .9s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+@keyframes mbmodel{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.mbx-drops-photo.model{display:block}
+.mbx-drops-photo.model:after{display:none}
+.mbx-drops-photo.model img{position:absolute;left:0;right:0;bottom:4%;margin:0 auto;width:auto;height:92%;object-fit:contain;filter:none;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.mbx-drops-photo.model:hover img{transform:translateX(10px) scale(1.02)}
+.mbx-drops-photo.model .floor{position:absolute;left:50%;bottom:3%;width:62%;height:26px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.22),rgba(0,0,0,0) 70%)}
+@media (max-width:1024px){.mbx-hero-model{left:42%;height:150%}}
+@media (max-width:760px){.mbx-hero-model{left:auto;right:-18%;height:125%;opacity:.55}.mbx-hero-spot{display:none}}
 .mbx-drops-side{padding:56px 32px 56px 24px;display:flex;flex-direction:column;justify-content:center;gap:18px}
 .mbx-drops-side p{margin:0;font:600 13.5px/1.9 var(--x-font);letter-spacing:.2em;text-transform:uppercase}
 .mbx-drops-side hr{width:60px;border:0;border-top:2px solid var(--x-black);margin:0}
@@ -546,6 +558,145 @@ body{background:var(--bg)}
   .mbx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mbx-band .mbx-wrap{grid-template-columns:1fr;padding-top:32px;padding-bottom:32px;gap:20px}
   .mbx-band p{border-left:0;padding-left:0}
+}
+
+/* =========================================================
+   HEADER v2: black strip + light bar, logo in the middle
+   ========================================================= */
+.mbh-strip{background:#0d0d0d;color:#d9d7d1;font:600 10px "Archivo",var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.mbh-strip .mbx-wrap{display:flex;justify-content:space-between;align-items:center;height:32px;gap:16px}
+.mbh-strip a{color:#d9d7d1;transition:color .2s}
+.mbh-strip a:hover{color:#fff}
+.mbh-strip i{font-style:normal;margin:0 12px;color:#555}
+.mbh{background:#e9e8e5;position:sticky;top:0;z-index:50;border-bottom:1px solid #d6d4cd}
+.mbh-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:74px;gap:20px}
+.mbh-nav{display:flex;gap:28px}
+.mbh-nav a{position:relative;padding:6px 0;font:600 11px "Archivo",var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#0d0d0d}
+.mbh-nav a:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:#0d0d0d;transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.mbh-nav a:hover:after,.mbh-nav a.active:after{transform:scaleX(1)}
+.mbh-nav a:active{transform:translateY(1px)}
+.mbh-logo{font:500 32px/1 "Jost","Archivo",sans-serif;letter-spacing:.06em;color:#0d0d0d;transition:letter-spacing .4s cubic-bezier(.2,.8,.2,1)}
+.mbh-logo:hover{letter-spacing:.14em}
+.mbh-actions{display:flex;justify-content:flex-end;align-items:center;gap:24px}
+.mbh-act{display:inline-flex;align-items:center;gap:8px;padding:6px 0;background:none;border:0;cursor:pointer;color:#0d0d0d;font:600 10.5px "Archivo",var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:opacity .2s,transform .12s}
+.mbh-act svg{font-size:20px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.mbh-act:hover svg{transform:translateY(-2px) scale(1.08)}
+.mbh-act:active{transform:scale(.92)}
+.mbh-search{max-height:0;overflow:hidden;border-top:1px solid transparent;transition:max-height .35s cubic-bezier(.2,.8,.2,1),border-color .35s}
+.mbh-search.open{max-height:90px;border-top-color:#d6d4cd}
+.mbh-search form{display:flex;align-items:center;gap:14px;height:70px}
+.mbh-search input{flex:1;min-width:0;border:0;border-bottom:1px solid #0d0d0d;background:transparent;font:400 17px "Jost",var(--sans);padding:8px 0;outline:none;color:#0d0d0d}
+.mbh-search .mbx-btn{height:40px}
+
+/* =========================================================
+   FRONT PAGE v2: giant word with the model walking in front
+   ========================================================= */
+@keyframes mbletter{from{opacity:0;transform:translateY(35%)}to{opacity:1;transform:none}}
+.mbz-hero{background:linear-gradient(180deg,#e9e8e5 0%,#e2e1dd 100%);overflow:hidden}
+.mbz-hero-inner{position:relative;height:clamp(600px,82vh,760px)}
+.mbz-tagline{position:absolute;top:52px;left:32px;margin:0;font:500 12px/2.1 "Jost",var(--sans);letter-spacing:.34em;text-transform:uppercase;color:#0d0d0d;z-index:3}
+.mbz-tagline:after,.mbz-stamp:after{content:"";display:block;width:42px;height:1px;background:#0d0d0d;margin-top:8px}
+.mbz-word{position:absolute;left:0;right:0;top:47%;transform:translateY(-50%);margin:0;text-align:center;white-space:nowrap;font:500 clamp(90px,20.5vw,300px)/.8 "Jost","Archivo",sans-serif;letter-spacing:-.005em;color:#0d0d0d;z-index:1;pointer-events:none}
+.mbz-word span{display:inline-block;animation:mbletter .9s cubic-bezier(.2,.8,.2,1) both}
+.mbz-model{position:absolute;left:50%;bottom:30px;height:90%;transform:translateX(-44%);z-index:2}
+.mbz-model img{display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 18px 24px rgba(0,0,0,.18));animation:mbmodel 1s .25s cubic-bezier(.2,.8,.2,1) both}
+.mbz-floor{position:absolute;left:50%;bottom:-6px;width:85%;height:30px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.28),rgba(0,0,0,0) 68%)}
+.mbz-ctas{position:absolute;left:32px;bottom:70px;display:flex;align-items:center;gap:30px;z-index:3}
+.mbz-ctas .mbx-btn{min-width:150px;justify-content:center}
+.mbz-under{display:inline-flex;align-items:center;gap:6px;padding-bottom:5px;border-bottom:1px solid currentColor;font:600 11px "Archivo",var(--sans);letter-spacing:.16em;text-transform:uppercase;color:inherit;transition:gap .3s,opacity .2s}
+.mbz-under:hover{gap:12px}
+.mbz-stamp{position:absolute;right:32px;bottom:70px;margin:0;font:500 12px/2.1 "Jost",var(--sans);letter-spacing:.34em;text-transform:uppercase;z-index:3}
+
+/* black band with Shop / Auctions / Free */
+.mbz-band{background:#0d0d0d;color:#fff;padding:38px 0}
+.mbz-lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.mbz-lane{display:grid;grid-template-columns:118px 1fr;gap:24px;align-items:center;color:#fff}
+.mbz-lane-img{width:118px;height:148px;overflow:hidden;background:#1d1d1c}
+.mbz-lane-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .3s;filter:grayscale(.3)}
+.mbz-lane-img img.fallback{object-position:50% 8%;transform:scale(1.9);transform-origin:50% 10%}
+.mbz-lane:hover .mbz-lane-img img{filter:grayscale(0)}
+.mbz-lane:hover .mbz-lane-img img:not(.fallback){transform:scale(1.07)}
+.mbz-lane-copy b{display:block;font:500 18px "Jost",var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.mbz-lane-copy p{margin:8px 0 14px;font:400 13.5px/1.6 "Archivo",var(--sans);color:#bdbab3;max-width:220px}
+.mbz-lane:hover .mbz-under{gap:12px}
+.mbz-lane:active{transform:scale(.98)}
+
+/* fresh drops */
+.mbz-drops{background:linear-gradient(90deg,#cfcdc8 0%,#dfddd8 45%,#d3d1cc 100%);overflow:hidden}
+.mbz-drops-inner{display:grid;grid-template-columns:1fr 1fr .8fr;align-items:center;min-height:540px}
+.mbz-drops-copy{display:flex;flex-direction:column;gap:20px;padding:60px 0}
+.mbz-drops-copy h2{margin:0;font:600 clamp(52px,6vw,84px)/.9 "Jost","Archivo",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.mbz-drops-copy p{margin:0;max-width:260px;font:400 15px/1.6 "Archivo",var(--sans);color:#2c2b29}
+.mbz-drops-model{position:relative;align-self:stretch;display:block}
+.mbz-drops-model img{position:absolute;left:50%;bottom:26px;height:90%;width:auto;max-width:none;transform:translateX(-50%);filter:grayscale(1) contrast(1.06) drop-shadow(0 16px 20px rgba(0,0,0,.2));transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .5s}
+.mbz-drops-model:hover img{transform:translateX(-46%);filter:grayscale(0) drop-shadow(0 16px 20px rgba(0,0,0,.2))}
+.mbz-drops-side{display:flex;flex-direction:column;gap:18px;padding-left:20px}
+.mbz-drops-side p{margin:0;font:500 13px/2 "Jost",var(--sans);letter-spacing:.3em;text-transform:uppercase}
+.mbz-drops-side hr{width:60px;border:0;border-top:1.5px solid #0d0d0d;margin:0}
+
+/* trust + products */
+.mbz-trust-wrap{background:#e6e5e1}
+.mbz-trust-wrap .mbx-trust{border-bottom:0}
+.mbz-shop{background:#f4f3f0;padding:12px 0 40px}
+.mbz-title{margin:0;font:500 28px "Jost","Archivo",sans-serif;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:baseline;gap:14px}
+.mbz-title small{font:500 12px "Archivo",var(--sans);letter-spacing:.12em;color:#8a877f}
+.mbz-shop .mbx-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}
+.mbz-shop .mbx-item-media{aspect-ratio:4/5;background:#e2e0da}
+.mbz-shop .mbx-item-name{font:500 14px "Jost",var(--sans);letter-spacing:.02em}
+
+/* icon boxes in the black band */
+.mbz-lane{grid-template-columns:96px 1fr}
+.mbz-lane-icon{width:96px;height:96px;border:1px solid #3a3936;display:flex;align-items:center;justify-content:center;color:#fff;transition:background .35s cubic-bezier(.2,.8,.2,1),color .35s,border-color .35s}
+.mbz-lane-icon svg{font-size:40px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.mbz-lane:hover .mbz-lane-icon{background:#fff;color:#0d0d0d;border-color:#fff}
+.mbz-lane:hover .mbz-lane-icon svg{transform:scale(1.12) rotate(-8deg)}
+
+/* fresh drops = branded items */
+.mbz-drops-inner{grid-template-columns:1fr 2.3fr;gap:40px;min-height:0;padding:64px 32px}
+.mbz-drops-copy{padding:0}
+.mbz-drops-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.mbz-drop{display:flex;flex-direction:column;gap:6px;color:#0d0d0d}
+.mbz-drop-img{position:relative;aspect-ratio:3/4;overflow:hidden;background:#c9c7c2}
+.mbz-drop-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.mbz-drop:hover .mbz-drop-img img{transform:scale(1.06)}
+.mbz-drop:active{transform:scale(.98)}
+.mbz-drop b{margin-top:6px;font:500 14px "Jost",var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbz-drop-sub{display:flex;gap:10px;font:500 12px "Archivo",var(--sans);color:#4a4945}
+.mbz-drop-sub span:first-child{color:#0d0d0d;font-weight:700}
+.mbz-brand{position:absolute;left:10px;bottom:10px;background:#0d0d0d;color:#fff;padding:5px 9px;font:600 10px "Archivo",var(--sans);letter-spacing:.16em;text-transform:uppercase;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .3s,color .3s}
+.mbz-drop:hover .mbz-brand,.mbx-item:hover .mbz-brand{background:#fff;color:#0d0d0d}
+.mbz-drops-empty{border:1px dashed #9f9c95;padding:48px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:520px}
+.mbz-drops-empty svg{font-size:40px}
+.mbz-drops-empty b{font:600 20px "Jost",var(--sans);text-transform:uppercase;letter-spacing:.06em}
+.mbz-drops-empty p{margin:0 0 8px;color:#3b3a37;line-height:1.6}
+.mbx ~ .mb-footer{margin-top:0}
+
+@media (max-width:1024px){
+  .mbh-nav{gap:18px}
+  .mbh-act span{display:none}
+  .mbz-lanes{gap:24px}
+  .mbz-lane{grid-template-columns:72px 1fr;gap:16px}
+  .mbz-lane-icon{width:72px;height:72px}
+  .mbz-drops-inner{grid-template-columns:1fr}
+  .mbz-drops-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mbz-shop .mbx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .mbh-strip .right{display:none}
+  .mbh-row{grid-template-columns:1fr auto;height:auto;padding:12px 0;row-gap:8px}
+  .mbh-logo{order:-1;justify-self:start;font-size:24px}
+  .mbh-actions{order:0;gap:16px}
+  .mbh-nav{grid-column:1 / -1;order:1;overflow-x:auto;gap:20px;padding-bottom:2px}
+  .mbz-hero-inner{height:640px}
+  .mbz-tagline{top:24px;left:16px;font-size:10.5px}
+  .mbz-word{top:30%;font-size:23vw}
+  .mbz-model{height:72%;bottom:96px}
+  .mbz-ctas{left:16px;right:16px;bottom:24px;justify-content:space-between;gap:12px}
+  .mbz-stamp{display:none}
+  .mbz-lanes{grid-template-columns:1fr;gap:22px}
+  .mbz-drops-inner{grid-template-columns:1fr;padding:44px 16px;gap:28px}
+  .mbz-drops-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mbz-shop .mbx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
 }
 
 /* ---------- responsive ---------- */
