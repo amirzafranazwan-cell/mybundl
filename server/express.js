@@ -12,6 +12,8 @@ import shopRoutes from './routes/shop.routes'
 import productRoutes from './routes/product.routes'
 import orderRoutes from './routes/order.routes'
 import auctionRoutes from './routes/auction.routes'
+import socialRoutes from './routes/social.routes'
+import donationRoutes from './routes/donation.routes'
 
 // modules for server side rendering
 import React from 'react'
@@ -51,6 +53,8 @@ app.use('/', shopRoutes)
 app.use('/', productRoutes)
 app.use('/', orderRoutes)
 app.use('/', auctionRoutes)
+app.use('/', socialRoutes)
+app.use('/', donationRoutes)
 
 app.get('*', (req, res) => {
   const sheets = new ServerStyleSheets()

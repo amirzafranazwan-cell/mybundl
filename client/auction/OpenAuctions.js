@@ -1,61 +1,63 @@
 import React, {useState, useEffect} from 'react'
-import { makeStyles } from '@material-ui/core/styles'
-import Paper from '@material-ui/core/Paper'
-import Typography from '@material-ui/core/Typography'
+import {Link} from 'react-router-dom'
+import GavelIcon from '@material-ui/icons/Gavel'
 import {listOpen} from './api-auction.js'
-import Auctions from './Auctions'
+import auth from './../auth/auth-helper'
+import {AuctionCard, Empty, useNow} from './../core/ui'
 
-const useStyles = makeStyles(theme => ({
-  root: theme.mixins.gutters({
-    maxWidth: 600,
-    margin: 'auto',
-    padding: theme.spacing(3),
-    marginTop: theme.spacing(5)
-  }),
-  title: {
-    margin: `${theme.spacing(1)}px 0 4px ${theme.spacing(1)}px` ,
-    color: theme.palette.protectedTitle,
-    fontSize: '1.2em'
-  },
-  addButton:{
-    float:'right'
-  },
-  leftIcon: {
-    marginRight: "8px"
-  }
-}))
-export default function OpenAuctions(){
-  const classes = useStyles()
+// Ongoing (and starting soon) auctions from every user
+export default function OpenAuctions() {
   const [auctions, setAuctions] = useState([])
+  const [loaded, setLoaded] = useState(false)
+  const [tab, setTab] = useState('live')
+  const [user, setUser] = useState(false)
+  const now = useNow()
 
   useEffect(() => {
+    setUser(auth.isAuthenticated().user || false)
     const abortController = new AbortController()
-    const signal = abortController.signal
-    listOpen(signal).then((data) => {
-      if (data.error) {
-        setRedirectToSignin(true)
-      } else {
-        setAuctions(data)
-      }
+    listOpen(abortController.signal).then(data => {
+      if (data && !data.error) setAuctions(data)
+      setLoaded(true)
     })
-    return function cleanup(){
-      abortController.abort()
-    }
+    return () => abortController.abort()
   }, [])
 
-  const removeAuction = (auction) => {
-    const updatedAuctions = [...auctions]
-    const index = updatedAuctions.indexOf(auction)
-    updatedAuctions.splice(index, 1)
-    setAuctions(updatedAuctions)
-  }
-    return (
-    <div>
-      <Paper className={classes.root} elevation={4}>
-        <Typography type="title" className={classes.title}>
-          All Auctions
-        </Typography>
-        <Auctions auctions={auctions} removeAuction={removeAuction}/>
-      </Paper>
-    </div>)
+  const open = auctions.filter(a => new Date(a.bidEnd) > now)
+  const live = open.filter(a => new Date(a.bidStart) <= now)
+    .sort((a, b) => new Date(a.bidEnd) - new Date(b.bidEnd))
+  const soon = open.filter(a => new Date(a.bidStart) > now)
+  const shown = tab === 'live' ? live : soon
+
+  return (
+    <div className="mb-container mb-page">
+      <div className="mb-section-head" style={{alignItems: 'center', flexWrap: 'wrap'}}>
+        <div>
+          <h1 className="mb-page-title">Auctions</h1>
+          <p style={{marginTop: 10}}>Bid on preloved pieces in real time. Ending soonest first.</p>
+        </div>
+        {user && user.seller && <Link to="/auction/new" className="mb-btn green">Start an auction</Link>}
+      </div>
+
+      <div className="mb-chips" style={{marginBottom: 24}}>
+        <button className={'mb-chip' + (tab === 'live' ? ' active' : '')} onClick={() => setTab('live')}>
+          Live now ({live.length})
+        </button>
+        <button className={'mb-chip' + (tab === 'soon' ? ' active' : '')} onClick={() => setTab('soon')}>
+          Starting soon ({soon.length})
+        </button>
+      </div>
+
+      {loaded && shown.length === 0 ? (
+        <Empty icon={<GavelIcon style={{fontSize: 44, color: 'var(--green)'}}/>}
+          title={tab === 'live' ? 'No live auctions right now' : 'Nothing scheduled yet'}
+          text="Check back soon, or start one with a piece from your closet."
+          action={<Link to="/auction/new" className="mb-btn">Start an auction</Link>}/>
+      ) : (
+        <div className="mb-grid">
+          {shown.map(a => <AuctionCard key={a._id} auction={a} now={now}/>)}
+        </div>
+      )}
+    </div>
+  )
 }

@@ -1,24 +1,37 @@
 import { createMuiTheme } from '@material-ui/core/styles'
-import { blueGrey, lightGreen } from '@material-ui/core/colors'
 
+// MyBundl look: minimal black & white with deep forest green as the accent
 const theme = createMuiTheme({
-    palette: {
-      primary: {
-      light: '#5fac87',
-      main: '#2e7d5b',
-      dark: '#005032',
+  palette: {
+    primary: {
+      light: '#3d6b50',
+      main: '#1f3d2b',
+      dark: '#12261a',
       contrastText: '#fff',
     },
     secondary: {
-      light: '#ffd180',
-      main: '#e8a33d',
-      dark: '#b27400',
-      contrastText: '#000',
+      light: '#444',
+      main: '#111111',
+      dark: '#000',
+      contrastText: '#fff',
     },
-      openTitle: '#2e7d5b',
-      protectedTitle: '#e8a33d',
-      type: 'light'
+    background: {
+      default: '#f7f6f2'
+    },
+    openTitle: '#1f3d2b',
+    protectedTitle: '#111111',
+    type: 'light'
+  },
+  typography: {
+    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    button: {
+      textTransform: 'none',
+      fontWeight: 600
     }
-  })
+  },
+  shape: {
+    borderRadius: 12
+  }
+})
 
-  export default theme
+export default theme

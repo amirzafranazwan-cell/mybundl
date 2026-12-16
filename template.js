@@ -4,7 +4,9 @@ export default ({markup, css}) => {
         <head>
           <meta charset="utf-8">
           <title>MyBundl – Sell it. Bid it. Give it.</title>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
           <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:100,300,400">
+          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Serif+Display&family=Archivo:wght@500;600;700;800;900&family=Mrs+Saint+Delafield&display=swap">
           <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
           <style>
               a{
