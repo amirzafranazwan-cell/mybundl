@@ -104,7 +104,7 @@ const remove = async (req, res) => {
 
 const listOpen = async (req, res) => {
   try {
-    let auctions = await Auction.find({ 'bidEnd': { $gt: new Date() }}).sort('bidStart').populate('seller', '_id name').populate('bids.bidder', '_id name')
+    let auctions = await Auction.find({ 'bidEnd': { $gt: new Date() }}).sort('bidStart').select('-image').populate('seller', '_id name').populate('bids.bidder', '_id name')
     res.json(auctions)
   } catch (err){
     return res.status(400).json({

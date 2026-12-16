@@ -8,6 +8,11 @@ import EditProfile from './user/EditProfile'
 import Profile from './user/Profile'
 import PrivateRoute from './auth/PrivateRoute'
 import Menu from './core/Menu'
+import Footer from './core/Footer'
+import GlobalStyles from './core/GlobalStyles'
+import Donations from './donation/Donations'
+import NewDonation from './donation/NewDonation'
+import Donation from './donation/Donation'
 import NewShop from './shop/NewShop'
 import Shops from './shop/Shops'
 import MyShops from './shop/MyShops'
@@ -28,6 +33,7 @@ import Auction from './auction/Auction'
 
 const MainRouter = () => {
   return (<div>
+      <GlobalStyles/>
       <Menu/>
       <Switch>
         <Route exact path="/" component={Home}/>
@@ -57,7 +63,12 @@ const MainRouter = () => {
         <PrivateRoute path="/auction/edit/:auctionId" component={EditAuction}/>
         <Route path="/auction/:auctionId" component={Auction}/>
         <Route path="/auctions/all" component={OpenAuctions}/>
+
+        <Route exact path="/donations" component={Donations}/>
+        <PrivateRoute path="/donations/new" component={NewDonation}/>
+        <Route path="/donation/:donationId" component={Donation}/>
       </Switch>
+      <Footer/>
     </div>)
 }
 

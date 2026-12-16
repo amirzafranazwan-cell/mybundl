@@ -28,7 +28,22 @@ const UserSchema = new mongoose.Schema({
     default: false
   },
   stripe_seller: {},
-  stripe_customer: {}
+  stripe_customer: {},
+  // MyBundl social profile (new fields; old users simply start empty)
+  about: {
+    type: String,
+    trim: true
+  },
+  banner: {
+    data: Buffer,
+    contentType: String
+  },
+  followers: [{type: mongoose.Schema.ObjectId, ref: 'User'}],
+  following: [{type: mongoose.Schema.ObjectId, ref: 'User'}],
+  ratings: [{
+    by: {type: mongoose.Schema.ObjectId, ref: 'User'},
+    value: {type: Number, min: 1, max: 5}
+  }]
 })
 
 UserSchema

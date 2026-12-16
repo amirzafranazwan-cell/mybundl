@@ -1,90 +1,75 @@
-import React, { useState, useEffect } from 'react'
-import { makeStyles } from '@material-ui/core/styles'
-import Paper from '@material-ui/core/Paper'
-import List from '@material-ui/core/List'
-import ListItem from '@material-ui/core/ListItem'
-import ListItemAvatar from '@material-ui/core/ListItemAvatar'
-import Avatar from '@material-ui/core/Avatar'
-import Typography from '@material-ui/core/Typography'
-import Divider from '@material-ui/core/Divider'
-import {list} from './api-shop.js'
+import React, {useState, useEffect} from 'react'
 import {Link} from 'react-router-dom'
+import SearchIcon from '@material-ui/icons/Search'
+import StoreIcon from '@material-ui/icons/StorefrontOutlined'
+import {listSellers} from './../social/api-social.js'
+import {Avatar, Stars, Empty, bannerStyle, bannerClass} from './../core/ui'
 
-const useStyles = makeStyles(theme => ({
-  root: theme.mixins.gutters({
-    maxWidth: 600,
-    margin: 'auto',
-    padding: theme.spacing(3),
-    marginTop: theme.spacing(5),
-    marginBottom: theme.spacing(3)
-  }),
-  title: {
-    margin: `${theme.spacing(3)}px 0 ${theme.spacing(2)}px`,
-    color: theme.palette.protectedTitle,
-    textAlign: 'center',
-    fontSize: '1.2em'
-  },
-  avatar:{
-    width: 100,
-    height: 100
-  },
-  subheading: {
-    color: theme.palette.text.secondary
-  },
-  shopTitle: {
-    fontSize: '1.2em',
-    marginBottom: '5px'
-  },
-  details: {
-    padding: '24px'
-  }
-}))
-export default function Shops(){
-  const classes = useStyles()
-  const [shops, setShops] = useState([])
+// "All Shops" = every user who currently has clothes posted
+export default function Shops() {
+  const [sellers, setSellers] = useState([])
+  const [loaded, setLoaded] = useState(false)
+  const [filter, setFilter] = useState('')
 
   useEffect(() => {
     const abortController = new AbortController()
-    const signal = abortController.signal
-    list(signal).then((data) => {
-      if (data.error) {
-        console.log(data.error)
-      } else {
-        setShops(data)
-      }
+    listSellers(abortController.signal).then(data => {
+      if (data && !data.error) setSellers(data)
+      setLoaded(true)
     })
-    return function cleanup(){
-      abortController.abort()
-    }
-
+    return () => abortController.abort()
   }, [])
 
-    return (
-    <div>
-      <Paper className={classes.root} elevation={4}>
-        <Typography type="title" className={classes.title}>
-          All Shops
-        </Typography>
-        <List dense>
-          {shops.map((shop, i) => {
-            return <Link to={"/shops/"+shop._id} key={i}>
-              <Divider/>
-              <ListItem button>
-                <ListItemAvatar>
-                  <Avatar className={classes.avatar}  src={'/api/shops/logo/'+shop._id+"?" + new Date().getTime()}/>
-                </ListItemAvatar>
-                <div className={classes.details}>
-                  <Typography type="headline" component="h2" color="primary" className={classes.shopTitle}>
-                    {shop.name}
-                  </Typography>
-                  <Typography type="subheading" component="h4" className={classes.subheading}>
-                    {shop.description}
-                  </Typography>
+  const shown = sellers.filter(s => s.name.toLowerCase().indexOf(filter.trim().toLowerCase()) !== -1)
+
+  return (
+    <div className="mb-container mb-page">
+      <div className="mb-section-head" style={{alignItems: 'center', flexWrap: 'wrap'}}>
+        <div>
+          <h1 className="mb-page-title">Shops</h1>
+          <p style={{marginTop: 10}}>{loaded ? sellers.length + ' seller' + (sellers.length === 1 ? '' : 's') + ' with clothes on the rack right now' : 'Loading...'}</p>
+        </div>
+        <div className="mb-search" style={{maxWidth: 340, margin: 0}}>
+          <SearchIcon style={{fontSize: 18, color: 'var(--muted)', marginRight: 6}}/>
+          <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Find a seller"/>
+        </div>
+      </div>
+
+      {loaded && shown.length === 0 ? (
+        <Empty icon={<StoreIcon style={{fontSize: 44, color: 'var(--green)'}}/>}
+          title={filter ? 'No seller by that name' : 'No shops yet'}
+          text={filter ? 'Check the spelling and try again.' : 'Sellers show up here once they post their first item.'}
+          action={!filter && <Link to="/seller/shops" className="mb-btn">Open your shop</Link>}/>
+      ) : (
+        <div className="mb-grid three">
+          {shown.map(s => (
+            <Link key={s._id} to={'/user/' + s._id} className="mb-shop-card">
+              <div className={'mb-shop-banner' + bannerClass(s)} style={bannerStyle(s)}/>
+              <div className="mb-shop-info">
+                <Avatar name={s.name} size={64}/>
+                <div>
+                  <h3 className="mb-shop-name">{s.name}</h3>
+                  <div className="mb-shop-meta">
+                    <span style={{display: 'inline-flex', alignItems: 'center', gap: 4}}>
+                      <Stars value={s.rating} size={15}/>
+                      {s.ratingCount ? s.rating.toFixed(1) + ' (' + s.ratingCount + ')' : 'New seller'}
+                    </span>
+                    <span>{s.followers.length} follower{s.followers.length === 1 ? '' : 's'}</span>
+                    <span>{s.itemCount} item{s.itemCount === 1 ? '' : 's'}</span>
+                  </div>
                 </div>
-              </ListItem>
-              <Divider/>
-            </Link>})}
-        </List>
-      </Paper>
-    </div>)
+                <p className="mb-shop-about">{s.about || 'Preloved pieces from ' + s.name.split(' ')[0] + "'s closet."}</p>
+                <div className="mb-shop-preview">
+                  {[0, 1, 2].map(i => (
+                    <div key={i}>{s.preview[i] && <img src={'/api/product/image/' + s.preview[i]} alt="" loading="lazy"/>}</div>
+                  ))}
+                </div>
+                <span className="mb-btn sm block" style={{marginTop: 4}}>Visit shop</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }

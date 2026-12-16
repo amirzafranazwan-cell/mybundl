@@ -1,0 +1,172 @@
+import User from '../models/user.model'
+import Shop from '../models/shop.model'
+import Product from '../models/product.model'
+import errorHandler from './../helpers/dbErrorHandler'
+import formidable from 'formidable'
+import fs from 'fs'
+
+const sameId = (a, b) => String(a) === String(b)
+
+// Public, safe view of a user (no email, password or images)
+const summarize = (user) => {
+  const ratings = user.ratings || []
+  const total = ratings.reduce((sum, r) => sum + (r.value || 0), 0)
+  return {
+    _id: user._id,
+    name: user.name,
+    about: user.about || '',
+    created: user.created,
+    seller: user.seller,
+    hasBanner: !!(user.banner && user.banner.contentType),
+    followers: (user.followers || []).map(String),
+    followingCount: (user.following || []).length,
+    rating: ratings.length ? Math.round((total / ratings.length) * 10) / 10 : 0,
+    ratingCount: ratings.length,
+    ratings: ratings.map(r => ({by: String(r.by), value: r.value}))
+  }
+}
+
+const publicProfile = (req, res) => {
+  return res.json(summarize(req.profile))
+}
+
+const banner = (req, res) => {
+  if (req.profile.banner && req.profile.banner.data) {
+    res.set('Content-Type', req.profile.banner.contentType)
+    return res.send(req.profile.banner.data)
+  }
+  return res.status(404).json({error: 'No banner'})
+}
+
+const uploadBanner = (req, res) => {
+  let form = new formidable.IncomingForm()
+  form.keepExtensions = true
+  form.parse(req, async (err, fields, files) => {
+    if (err || !files.banner) {
+      return res.status(400).json({error: 'Banner image could not be uploaded'})
+    }
+    try {
+      let user = req.profile
+      user.banner.data = fs.readFileSync(files.banner.path)
+      user.banner.contentType = files.banner.type
+      user.updated = Date.now()
+      await user.save()
+      res.json(summarize(user))
+    } catch (err) {
+      return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+    }
+  })
+}
+
+const toggleFollow = async (req, res) => {
+  const me = req.auth._id
+  const target = req.profile._id
+  if (sameId(me, target)) {
+    return res.status(400).json({error: 'You cannot follow yourself'})
+  }
+  try {
+    const isFollowing = (req.profile.followers || []).some(f => sameId(f, me))
+    const op = isFollowing ? '$pull' : '$addToSet'
+    await User.updateOne({_id: target}, {[op]: {followers: me}})
+    await User.updateOne({_id: me}, {[op]: {following: target}})
+    const updated = await User.findById(target)
+    res.json(summarize(updated))
+  } catch (err) {
+    return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+  }
+}
+
+const rate = async (req, res) => {
+  const me = req.auth._id
+  const target = req.profile._id
+  const value = parseInt(req.body.value, 10)
+  if (sameId(me, target)) {
+    return res.status(400).json({error: 'You cannot rate yourself'})
+  }
+  if (!(value >= 1 && value <= 5)) {
+    return res.status(400).json({error: 'Rating must be 1 to 5 stars'})
+  }
+  try {
+    await User.updateOne({_id: target}, {$pull: {ratings: {by: me}}})
+    await User.updateOne({_id: target}, {$push: {ratings: {by: me, value: value}}})
+    const updated = await User.findById(target)
+    res.json(summarize(updated))
+  } catch (err) {
+    return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+  }
+}
+
+const populateSeller = {
+  path: 'shop',
+  select: '_id name owner',
+  populate: {path: 'owner', select: '_id name'}
+}
+
+// All clothes from every seller, newest first (home page)
+const feed = async (req, res) => {
+  const query = {}
+  if (req.query.search)
+    query.name = {'$regex': req.query.search, '$options': 'i'}
+  if (req.query.category && req.query.category != 'All')
+    query.category = req.query.category
+  try {
+    let products = await Product.find(query).sort('-created').limit(120)
+      .select('-image').populate(populateSeller).exec()
+    res.json(products)
+  } catch (err) {
+    return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+  }
+}
+
+// Clothes listed by one user, across all of their shops (profile page)
+const productsBySeller = async (req, res) => {
+  try {
+    const shops = await Shop.find({owner: req.profile._id}).select('_id')
+    let products = await Product.find({shop: {$in: shops.map(s => s._id)}})
+      .sort('-created').select('-image').populate(populateSeller).exec()
+    res.json(products)
+  } catch (err) {
+    return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+  }
+}
+
+// Users who currently have clothes posted (All Shops page)
+const listSellers = async (req, res) => {
+  try {
+    const shops = await Shop.find({owner: {$ne: null}}).select('_id owner')
+    const ownerOfShop = {}
+    shops.forEach(s => { ownerOfShop[String(s._id)] = String(s.owner) })
+
+    const products = await Product.find({shop: {$in: shops.map(s => s._id)}})
+      .sort('-created').select('_id shop')
+    const byOwner = {}
+    products.forEach(p => {
+      const owner = ownerOfShop[String(p.shop)]
+      if (!owner) return
+      byOwner[owner] = byOwner[owner] || []
+      byOwner[owner].push(String(p._id))
+    })
+
+    const users = await User.find({_id: {$in: Object.keys(byOwner)}})
+      .select('name about created seller followers following ratings banner.contentType')
+    const sellers = users.map(u => Object.assign(summarize(u), {
+      itemCount: byOwner[String(u._id)].length,
+      preview: byOwner[String(u._id)].slice(0, 3)
+    }))
+    sellers.sort((a, b) => b.itemCount - a.itemCount)
+    res.json(sellers)
+  } catch (err) {
+    return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+  }
+}
+
+export default {
+  publicProfile,
+  banner,
+  uploadBanner,
+  toggleFollow,
+  rate,
+  feed,
+  productsBySeller,
+  listSellers
+}
