@@ -16,6 +16,11 @@ const ProductSchema = new mongoose.Schema({
   category: {
     type: String
   },
+  // optional brand label (Nike, Uniqlo, Zara...); branded items show in Fresh drops
+  brand: {
+    type: String,
+    trim: true
+  },
   quantity: {
     type: Number,
     required: "Quantity is required"

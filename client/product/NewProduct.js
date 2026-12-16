@@ -52,6 +52,7 @@ export default function NewProduct({match}) {
       description: '',
       image: '',
       category: '',
+      brand: '',
       quantity: '',
       price: '',
       redirect: false,
@@ -70,6 +71,7 @@ export default function NewProduct({match}) {
     values.description && productData.append('description', values.description)
     values.image && productData.append('image', values.image)
     values.category && productData.append('category', values.category)
+    productData.append('brand', values.brand || '')
     values.quantity && productData.append('quantity', values.quantity)
     values.price && productData.append('price', values.price)
 
@@ -114,6 +116,7 @@ export default function NewProduct({match}) {
             margin="normal"
           /><br/>
           <TextField id="category" label="Category" className={classes.textField} value={values.category} onChange={handleChange('category')} margin="normal"/><br/>
+          <TextField id="brand" label="Brand (optional)" placeholder="e.g. Uniqlo, Nike, Zara" className={classes.textField} value={values.brand} onChange={handleChange('brand')} margin="normal"/><br/>
           <TextField id="quantity" label="Quantity" className={classes.textField} value={values.quantity} onChange={handleChange('quantity')} type="number" margin="normal"/><br/>
           <TextField id="price" label="Price" className={classes.textField} value={values.price} onChange={handleChange('price')} type="number" margin="normal"/><br/>
           {
