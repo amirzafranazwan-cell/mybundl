@@ -1,0 +1,7 @@
+{
+  "verbose": false,
+  "watch": [
+    "./server"
+  ],
+  "exec": "node node_modules/webpack-cli/bin/cli.js --mode=development --config webpack.config.server.js && node ./dist/server.generated.js"
+}
