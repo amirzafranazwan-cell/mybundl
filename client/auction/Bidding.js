@@ -17,7 +17,7 @@ const useStyles = makeStyles(theme => ({
     },
     placeForm: {
         margin: '0px 16px 16px',
-        backgroundColor: '#e7ede4',
+        backgroundColor: '#e2e0da',
         display: 'inline-block'
     },
     marginInput: {

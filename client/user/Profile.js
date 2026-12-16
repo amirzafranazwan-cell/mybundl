@@ -164,7 +164,7 @@ export default function Profile({match, history}) {
           ) : (
             <button className={'mb-btn' + (following ? ' ghost' : '')} onClick={onFollow} disabled={busy}>
               {following
-                ? <><FollowingIcon style={{fontSize: 18}}/> Following</>
+                ? <><FollowingIcon className="mb-pop" style={{fontSize: 18}}/> Following</>
                 : <><PersonAddIcon style={{fontSize: 18}}/> Follow</>}
             </button>
           )}

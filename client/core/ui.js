@@ -98,7 +98,7 @@ export function ProductCard({product, hideSeller}) {
         </div>
         <div className="mb-card-actions">
           <button className="mb-btn ghost sm" onClick={addToCart} disabled={soldOut || added}>
-            {added ? <><CheckIcon style={{fontSize: 16}}/> Added</> : <><CartIcon style={{fontSize: 16}}/> Add to cart</>}
+            {added ? <><CheckIcon className="mb-pop" style={{fontSize: 16}}/> Added</> : <><CartIcon style={{fontSize: 16}}/> Add to cart</>}
           </button>
           <Link to={'/product/' + product._id} className="mb-btn sm">View</Link>
         </div>

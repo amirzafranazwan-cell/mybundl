@@ -1,36 +1,48 @@
 import { createMuiTheme } from '@material-ui/core/styles'
 
-// MyBundl look: minimal black & white with deep forest green as the accent
+// MyBundl look: streetwear / minimalist, black on off-white (matches the front page)
 const theme = createMuiTheme({
   palette: {
     primary: {
-      light: '#3d6b50',
-      main: '#1f3d2b',
-      dark: '#12261a',
+      light: '#3b3a37',
+      main: '#0d0d0d',
+      dark: '#000000',
       contrastText: '#fff',
     },
     secondary: {
-      light: '#444',
-      main: '#111111',
-      dark: '#000',
+      light: '#3b3a37',
+      main: '#0d0d0d',
+      dark: '#000000',
       contrastText: '#fff',
     },
     background: {
-      default: '#f7f6f2'
+      default: '#ecebe6',
+      paper: '#f4f3ef'
     },
-    openTitle: '#1f3d2b',
-    protectedTitle: '#111111',
+    openTitle: '#0d0d0d',
+    protectedTitle: '#0d0d0d',
     type: 'light'
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Archivo", "Inter", "Roboto", "Helvetica", "Arial", sans-serif',
     button: {
-      textTransform: 'none',
-      fontWeight: 600
+      textTransform: 'uppercase',
+      fontWeight: 700,
+      letterSpacing: '0.14em'
     }
   },
   shape: {
-    borderRadius: 12
+    borderRadius: 0
+  },
+  overrides: {
+    MuiPaper: {
+      elevation1: {boxShadow: 'none', border: '1px solid #d6d4cd'},
+      elevation2: {boxShadow: 'none', border: '1px solid #d6d4cd'},
+      elevation4: {boxShadow: 'none', border: '1px solid #d6d4cd'}
+    },
+    MuiButton: {
+      contained: {boxShadow: 'none'}
+    }
   }
 })
 
