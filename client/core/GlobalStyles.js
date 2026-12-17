@@ -711,6 +711,74 @@ body{background:var(--bg)}
 .mbz-under:hover{gap:12px}
 .mbz-stamp{position:absolute;right:32px;bottom:70px;margin:0;font:500 12px/2.1 "Jost",var(--sans);letter-spacing:.34em;text-transform:uppercase;z-index:3}
 
+/* street banner: second model, full-bleed photo (1493x640) with copy over the dark left side */
+.mbz-street{position:relative;overflow:hidden;background:#0d0d0d;color:#fff;aspect-ratio:1493/640;min-height:480px;max-height:760px}
+.mbz-street-media{position:absolute;inset:0;opacity:0;transform:scale(1.14);transition:opacity 1s ease,transform 1.8s cubic-bezier(.2,.8,.2,1)}
+.mbz-street-img{display:block;width:100%;height:100%;object-fit:cover;object-position:58% 0;transform-origin:52% 25%}
+/* dark fade on the left only, where the text sits */
+.mbz-street-media:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(13,13,13,.88) 0%,rgba(13,13,13,.55) 22%,rgba(13,13,13,0) 38%),linear-gradient(0deg,rgba(13,13,13,.35) 0%,rgba(13,13,13,0) 30%);pointer-events:none}
+/* one-off light sweep across the photo */
+.mbz-street-media:after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:22%;z-index:1;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.16),rgba(255,255,255,0));transform:translateX(-150%) skewX(-18deg);pointer-events:none}
+.mbz-street-copy{position:absolute;z-index:2;top:0;bottom:0;left:0;width:min(42%,560px);padding-left:clamp(24px,4vw,64px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px}
+.mbz-street-copy h2{margin:0;font:500 clamp(34px,4vw,68px)/.98 "Jost","Archivo",sans-serif;letter-spacing:-.01em;text-transform:uppercase}
+.mbz-street-copy p{margin:0;max-width:340px;font-size:15px;line-height:1.6;color:rgba(255,255,255,.8)}
+.mbz-street-ctas{display:flex;align-items:center;gap:30px;flex-wrap:wrap;margin-top:8px}
+.mbz-street-ctas .mbx-btn{min-width:150px;justify-content:center;color:#fff}
+/* text starts hidden: headline lines slide up from a mask, the rest rises and fades in */
+.mbz-line{display:block;overflow:hidden;padding-bottom:.06em}
+.mbz-line > span{display:block;transform:translateY(105%);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.mbz-rise{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.mbz-street .mbx-label:after{content:"";display:block;width:0;height:1px;margin-top:10px;background:#fff;transition:width .8s .7s cubic-bezier(.2,.8,.2,1)}
+/* shown state, added when the section scrolls into view */
+.mbz-street[data-rv-in] .mbz-street-media{opacity:1;transform:none}
+.mbz-street[data-rv-in] .mbz-street-img{animation:mbdrift 18s 1.8s ease-in-out infinite alternate}
+.mbz-street[data-rv-in] .mbz-street-media:after{animation:mbsweep 1.6s 1.1s cubic-bezier(.4,0,.2,1) both}
+.mbz-street[data-rv-in] .mbz-line > span{transform:none}
+.mbz-street[data-rv-in] .mbz-rise{opacity:1;transform:none}
+.mbz-street[data-rv-in] .mbx-label:after{width:42px}
+/* street "Shop now": white fill sweeps in from the left, text turns black so it stays readable */
+.mbz-street-ctas .mbx-btn:hover,.mbz-street-ctas .mbx-btn:focus-visible{color:#0d0d0d;border-color:#fff;box-shadow:inset 1200px 0 0 0 #fff,0 10px 30px rgba(255,255,255,.18)}
+@keyframes mbdrift{from{transform:scale(1)}to{transform:scale(1.05)}}
+@keyframes mbsweep{from{transform:translateX(-150%) skewX(-18deg)}to{transform:translateX(560%) skewX(-18deg)}}
+
+/* ---------- crew photo (1344x756) with quote over the road on the left ---------- */
+.mbz-crew{position:relative;overflow:hidden;background:#0d0d0d;color:#fff;aspect-ratio:1344/756;min-height:460px;max-height:820px}
+.mbz-crew-media{position:absolute;inset:0;opacity:0;transform:scale(1.12) translateX(2%);transition:opacity 1s ease,transform 2s cubic-bezier(.2,.8,.2,1)}
+.mbz-crew-img{display:block;width:100%;height:100%;object-fit:cover;object-position:70% 0;transform-origin:60% 30%}
+.mbz-crew-media:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(13,13,13,.85) 0%,rgba(13,13,13,.55) 20%,rgba(13,13,13,0) 34%);pointer-events:none}
+.mbz-crew-quote{position:absolute;z-index:2;top:0;bottom:0;left:0;width:min(32%,480px);margin:0;padding-left:clamp(24px,4vw,64px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.mbz-crew-mark{display:block;height:.55em;margin-bottom:6px;font:500 clamp(90px,9vw,150px)/1 "Jost","Archivo",serif;color:#fff;opacity:0;transform:scale(.4) rotate(-12deg);transform-origin:left top;transition:opacity .6s ease,transform .9s cubic-bezier(.3,1.4,.4,1)}
+.mbz-crew-quote blockquote{margin:0;font:500 clamp(26px,2.9vw,48px)/1.12 "Jost","Archivo",sans-serif;letter-spacing:-.005em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.mbz-word-in{display:inline-block;white-space:pre;opacity:0;filter:blur(8px);transform:translateY(.5em);transition:opacity .6s ease,filter .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.mbz-crew-quote figcaption{display:flex;align-items:center;gap:14px;margin-top:22px;font:600 11.5px var(--x-font,"Archivo");letter-spacing:.22em;text-transform:uppercase;opacity:0;transform:translateX(-16px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.mbz-crew-quote figcaption:before{content:"";display:block;width:0;height:1px;background:#fff;transition:width .8s cubic-bezier(.2,.8,.2,1);transition-delay:inherit}
+.mbz-crew[data-rv-in] .mbz-crew-media{opacity:1;transform:none}
+.mbz-crew[data-rv-in] .mbz-crew-img{animation:mbdrift 20s 2s ease-in-out infinite alternate}
+.mbz-crew[data-rv-in] .mbz-crew-mark{opacity:.9;transform:none;transition-delay:.15s}
+.mbz-crew[data-rv-in] .mbz-word-in{opacity:1;filter:none;transform:none}
+.mbz-crew[data-rv-in] figcaption{opacity:1;transform:none}
+.mbz-crew[data-rv-in] figcaption:before{width:36px}
+
+/* ---------- front page scroll animations ----------
+   Elements marked data-rv get data-rv-in while on screen (see useScrollReveal
+   in Home.js). It is removed when they leave, so the animation replays.
+   --d is a per-item stagger delay. Animations use fill "backwards" so hover
+   effects work normally once they finish. */
+[data-rv="up"]:not([data-rv-in]){opacity:0}
+[data-rv="up"][data-rv-in]{animation:mbrvup .9s cubic-bezier(.2,.8,.2,1) var(--d,0s) backwards}
+@keyframes mbrvup{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+
+/* hero: letters, model and side text replay each time the hero comes back */
+.mbz-hero:not([data-rv-in]) .mbz-word span,.mbz-hero:not([data-rv-in]) .mbz-model img,
+.mbz-hero:not([data-rv-in]) .mbz-tagline,.mbz-hero:not([data-rv-in]) .mbz-ctas,
+.mbz-hero:not([data-rv-in]) .mbz-stamp,.mbz-hero:not([data-rv-in]) .mbz-floor{animation:none;opacity:0}
+.mbz-hero[data-rv-in] .mbz-tagline{animation:mbrvside .9s .3s cubic-bezier(.2,.8,.2,1) backwards}
+.mbz-hero[data-rv-in] .mbz-stamp{animation:mbrvside .9s .45s cubic-bezier(.2,.8,.2,1) backwards;--x:24px}
+.mbz-hero[data-rv-in] .mbz-ctas{animation:mbrvup .9s .6s cubic-bezier(.2,.8,.2,1) backwards}
+.mbz-hero[data-rv-in] .mbz-floor{animation:mbfloor 1s .4s ease backwards}
+@keyframes mbrvside{from{opacity:0;transform:translateX(var(--x,-24px))}to{opacity:1;transform:none}}
+@keyframes mbfloor{from{opacity:0;transform:translateX(-50%) scaleX(.4)}to{opacity:1;transform:translateX(-50%)}}
+
 /* black band with Shop / Auctions / Free */
 .mbz-band{background:#0d0d0d;color:#fff;padding:38px 0}
 .mbz-lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
@@ -769,7 +837,7 @@ body{background:var(--bg)}
 .mbz-drop-sub span:first-child{color:#0d0d0d;font-weight:700}
 .mbz-brand{position:absolute;left:10px;bottom:10px;background:#0d0d0d;color:#fff;padding:5px 9px;font:600 10px "Archivo",var(--sans);letter-spacing:.16em;text-transform:uppercase;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .3s,color .3s}
 .mbz-drop:hover .mbz-brand,.mbx-item:hover .mbz-brand{background:#fff;color:#0d0d0d}
-.mbz-drops-empty{border:1px dashed #9f9c95;padding:48px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:520px}
+.mbz-drops-empty{border:1px dashed #9f9c95;padding:48px 32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;width:100%;min-height:300px;box-sizing:border-box}
 .mbz-drops-empty svg{font-size:40px}
 .mbz-drops-empty b{font:600 20px "Jost",var(--sans);text-transform:uppercase;letter-spacing:.06em}
 .mbz-drops-empty p{margin:0 0 8px;color:#3b3a37;line-height:1.6}
@@ -786,6 +854,16 @@ body{background:var(--bg)}
   .mbz-shop .mbx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:760px){
+  /* phone: whole photo on top, text underneath */
+  .mbz-street{aspect-ratio:auto;min-height:0;max-height:none}
+  .mbz-street-media{position:relative;aspect-ratio:1493/640}
+  .mbz-street-media:before{background:linear-gradient(0deg,rgba(13,13,13,.6) 0%,rgba(13,13,13,0) 35%)}
+  .mbz-street-copy{position:relative;width:auto;padding:28px 16px 40px}
+  .mbz-crew{aspect-ratio:auto;min-height:0;max-height:none}
+  .mbz-crew-media{position:relative;aspect-ratio:1344/756}
+  .mbz-crew-media:before{background:linear-gradient(0deg,rgba(13,13,13,.6) 0%,rgba(13,13,13,0) 35%)}
+  .mbz-crew-quote{position:relative;width:auto;padding:24px 16px 44px}
+  .mbz-street-ctas{gap:20px}
   .mbh-strip .right{display:none}
   .mbh-row{grid-template-columns:1fr auto;height:auto;padding:12px 16px;row-gap:8px}
   .mbh-logo{order:-1;justify-self:start;font-size:24px}

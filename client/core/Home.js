@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react'
+import React, {useState, useEffect, useRef} from 'react'
 import {Link} from 'react-router-dom'
 import queryString from 'query-string'
 import ArrowIcon from '@material-ui/icons/ArrowForward'
@@ -16,13 +16,91 @@ import {donationImage} from './../donation/Donations'
 import auth from './../auth/auth-helper'
 import {formatPrice, productImage, sellerOf} from './ui'
 import heroModel from './../assets/images/hero-model.png'
+import streetModel from './../assets/images/street-model.png'
+import crewStreet from './../assets/images/crew-street.png'
 
 const Arrow = ({size}) => <ArrowIcon style={{fontSize: size || 16}}/>
 const WORD = 'MYBUNDL'
 
-function Item({to, image, name, price, by, brand, flag, flagLight, out}) {
+// Scroll animations for the front page. Every element with data-rv gets
+// data-rv-in while it is on screen and loses it once fully off screen,
+// so its animation plays again each time it scrolls back into view.
+// (A separate attribute so React never overwrites it on re-render.)
+function useScrollReveal(rootRef, deps) {
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const els = root.querySelectorAll('[data-rv]')
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach(el => el.setAttribute('data-rv-in', ''))
+      return
+    }
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.intersectionRatio >= 0.12) e.target.setAttribute('data-rv-in', '')
+        else if (!e.isIntersecting) e.target.removeAttribute('data-rv-in')
+      })
+    }, {threshold: [0, 0.12]})
+    els.forEach(el => io.observe(el))
+    return () => io.disconnect()
+  }, deps)
+}
+
+// stagger delay for the n-th item in a row of cards
+const delay = (i, cols) => ({'--d': ((i % (cols || 5)) * 0.08) + 's'})
+
+// Full-bleed streetwear banner: photo zoom, light sweep and staggered text,
+// replayed each time it scrolls into view.
+function StreetBanner({sellLink}) {
   return (
-    <Link to={to} className={'mbx-item' + (out ? ' out' : '')}>
+    <section className="mbz-street" data-rv="street">
+      <div className="mbz-street-media">
+        <img className="mbz-street-img" src={streetModel}
+          alt="Model sitting on a car bonnet in a parking garage, wearing a souvenir jacket, baggy jeans and white sneakers"/>
+      </div>
+      <div className="mbz-street-copy">
+        <span className="mbx-label mbz-rise" style={{transitionDelay: '.35s'}}>Streetwear · Preloved</span>
+        <h2>
+          <span className="mbz-line"><span style={{transitionDelay: '.5s'}}>Street ready.</span></span>
+          <span className="mbz-line"><span style={{transitionDelay: '.65s'}}>Campus priced.</span></span>
+        </h2>
+        <p className="mbz-rise" style={{transitionDelay: '.85s'}}>Baggy denim, statement jackets and clean sneakers from students on campus. Wear the look for less.</p>
+        <div className="mbz-street-ctas mbz-rise" style={{transitionDelay: '1s'}}>
+          <a href="#shop" className="mbx-btn">Shop now <Arrow size={14}/></a>
+          <Link to={sellLink} className="mbz-under">Sell your pieces <Arrow size={14}/></Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// Full-bleed group photo with a brand quote over the road on the left.
+// The quote appears word by word each time the section scrolls into view.
+const QUOTE = "Clothes don't need to be new to feel new."
+function CrewQuote() {
+  const words = QUOTE.split(' ')
+  return (
+    <section className="mbz-crew" data-rv="crew">
+      <div className="mbz-crew-media">
+        <img className="mbz-crew-img" src={crewStreet} loading="lazy"
+          alt="Three friends in preloved streetwear sitting on a sunny pavement beside a shutter door"/>
+      </div>
+      <figure className="mbz-crew-quote">
+        <span className="mbz-crew-mark" aria-hidden="true">&ldquo;</span>
+        <blockquote>
+          {words.map((w, i) => (
+            <span key={i} className="mbz-word-in" style={{transitionDelay: (0.35 + i * 0.09) + 's'}}>{w}{' '}</span>
+          ))}
+        </blockquote>
+        <figcaption style={{transitionDelay: (0.5 + words.length * 0.09) + 's'}}>The MyBundl crew</figcaption>
+      </figure>
+    </section>
+  )
+}
+
+function Item({to, image, name, price, by, brand, flag, flagLight, out, i}) {
+  return (
+    <Link to={to} className={'mbx-item' + (out ? ' out' : '')} data-rv="up" style={delay(i || 0)}>
       <div className="mbx-item-media">
         {image && <img src={image} alt={name} loading="lazy"/>}
         {flag && <span className={'flag' + (flagLight ? ' light' : '')}>{flag}</span>}
@@ -43,7 +121,8 @@ function Item({to, image, name, price, by, brand, flag, flagLight, out}) {
 }
 
 // one block in the black "Shop / Auctions / Free" band
-function Lane({to, href, icon, title, text, cta}) {
+function Lane({to, href, icon, title, text, cta, i}) {
+  const rv = {'data-rv': 'up', style: delay(i || 0, 3)}
   const body = (
     <>
       <div className="mbz-lane-icon">{icon}</div>
@@ -54,7 +133,7 @@ function Lane({to, href, icon, title, text, cta}) {
       </div>
     </>
   )
-  return href ? <a href={href} className="mbz-lane">{body}</a> : <Link to={to} className="mbz-lane">{body}</Link>
+  return href ? <a href={href} className="mbz-lane" {...rv}>{body}</a> : <Link to={to} className="mbz-lane" {...rv}>{body}</Link>
 }
 
 export default function Home({location, history}) {
@@ -107,12 +186,15 @@ export default function Home({location, history}) {
   const filtering = !!search || category !== 'All'
   const year = new Date().getFullYear()
 
+  const pageRef = useRef(null)
+  useScrollReveal(pageRef, [loaded, filtering, shown.length, branded.length, freeItems.length])
+
   return (
-    <div className="mbx">
+    <div className="mbx" ref={pageRef}>
       {!filtering && (
         <>
           {/* ---------- hero: giant word, model walking in front ---------- */}
-          <section className="mbz-hero">
+          <section className="mbz-hero" data-rv="hero">
             <div className="mbx-wrap mbz-hero-inner">
               <p className="mbz-tagline">Preloved style<br/>that moves<br/>with you.</p>
 
@@ -139,20 +221,23 @@ export default function Home({location, history}) {
           {/* ---------- black band: shop / bid / free ---------- */}
           <section className="mbz-band">
             <div className="mbx-wrap mbz-lanes">
-              <Lane href="#shop" icon={<StoreIcon/>}
+              <Lane i={0} href="#shop" icon={<StoreIcon/>}
                 title="Shop" text={loaded && products.length ? products.length + ' preloved pieces listed on campus.' : 'Preloved pieces from students on campus.'} cta="Shop all"/>
-              <Lane to="/auctions/all" icon={<GavelIcon/>}
+              <Lane i={1} to="/auctions/all" icon={<GavelIcon/>}
                 title="Auctions" text={auctions.length ? auctions.length + ' live now. Bid in real time.' : 'Bid on rare finds in real time.'} cta="Bid now"/>
-              <Lane to="/donations" icon={<GiftIcon/>}
+              <Lane i={2} to="/donations" icon={<GiftIcon/>}
                 title="Free items" text={freeItems.length ? freeItems.length + " up for grabs. Claim what you need." : "Give what you don't wear. Claim what you need."} cta="Get it free"/>
             </div>
           </section>
+
+          {/* ---------- street banner: second model, full-bleed photo ---------- */}
+          <StreetBanner sellLink={sellLink}/>
 
           {/* ---------- fresh drops ---------- */}
           {/* branded items listed by sellers */}
           <section className="mbz-drops">
             <div className="mbx-wrap mbz-drops-inner">
-              <div className="mbz-drops-copy">
+              <div className="mbz-drops-copy" data-rv="up">
                 <span className="mbx-label">Branded · Preloved</span>
                 <h2>Fresh<br/>drops</h2>
                 <p>Branded pieces from sellers on campus. Uniqlo, Nike, Zara and more, at preloved prices.</p>
@@ -164,10 +249,10 @@ export default function Home({location, history}) {
 
               {branded.length > 0 ? (
                 <div className="mbz-drops-row">
-                  {branded.slice(0, 4).map(p => {
+                  {branded.slice(0, 4).map((p, i) => {
                     const seller = sellerOf(p)
                     return (
-                      <Link key={p._id} to={'/product/' + p._id} className="mbz-drop">
+                      <Link key={p._id} to={'/product/' + p._id} className="mbz-drop" data-rv="up" style={delay(i + 1, 5)}>
                         <div className="mbz-drop-img">
                           <img src={productImage(p)} alt={p.name} loading="lazy"/>
                           <span className="mbz-brand">{p.brand}</span>
@@ -182,7 +267,7 @@ export default function Home({location, history}) {
                   })}
                 </div>
               ) : (
-                <div className="mbz-drops-empty">
+                <div className="mbz-drops-empty" data-rv="up" style={delay(1)}>
                   <LoyaltyIcon/>
                   <b>No branded drops yet</b>
                   <p>Selling something from a brand? Add the brand when you list it and it shows up here.</p>
@@ -196,10 +281,10 @@ export default function Home({location, history}) {
           <div className="mbz-trust-wrap">
             <div className="mbx-wrap">
               <div className="mbx-trust">
-                <div><GavelIcon/><span><b>Live bidding</b><small>Real-time auctions</small></span></div>
-                <div><LockIcon/><span><b>Secure payments</b><small>Shop with confidence</small></span></div>
-                <div><GiftIcon/><span><b>Free giveaways</b><small>Donate &amp; claim</small></span></div>
-                <div><EcoIcon/><span><b>Preloved quality</b><small>Built to last, again</small></span></div>
+                <div data-rv="up" style={delay(0)}><GavelIcon/><span><b>Live bidding</b><small>Real-time auctions</small></span></div>
+                <div data-rv="up" style={delay(1)}><LockIcon/><span><b>Secure payments</b><small>Shop with confidence</small></span></div>
+                <div data-rv="up" style={delay(2)}><GiftIcon/><span><b>Free giveaways</b><small>Donate &amp; claim</small></span></div>
+                <div data-rv="up" style={delay(3)}><EcoIcon/><span><b>Preloved quality</b><small>Built to last, again</small></span></div>
               </div>
             </div>
           </div>
@@ -209,7 +294,7 @@ export default function Home({location, history}) {
       {/* ---------- all products ---------- */}
       <div className="mbz-shop">
         <div className="mbx-wrap" id="shop">
-          <div className="mbx-head">
+          <div className="mbx-head" data-rv="up">
             <h2 className="mbz-title">
               {search ? 'Results for "' + search + '"' : category !== 'All' ? category : 'Best of MyBundl'}
               <small>{loaded ? shown.length + ' item' + (shown.length === 1 ? '' : 's') : ''}</small>
@@ -233,10 +318,10 @@ export default function Home({location, history}) {
             </div>
           ) : (
             <div className="mbx-grid">
-              {shown.map(p => {
+              {shown.map((p, i) => {
                 const seller = sellerOf(p)
                 const out = !(p.quantity > 0)
-                return <Item key={p._id} to={'/product/' + p._id} image={productImage(p)} name={p.name}
+                return <Item key={p._id} i={i} to={'/product/' + p._id} image={productImage(p)} name={p.name}
                   price={formatPrice(p.price)} by={seller && seller.name} brand={p.brand} flag={out ? 'Sold out' : null} out={out}/>
               })}
             </div>
@@ -245,13 +330,13 @@ export default function Home({location, history}) {
           {/* ---------- free items ---------- */}
           {!filtering && freeItems.length > 0 && (
             <>
-              <div className="mbx-head" style={{marginTop: 64}}>
+              <div className="mbx-head" style={{marginTop: 64}} data-rv="up">
                 <h2 className="mbz-title">Free to a good home</h2>
                 <Link to="/donations" className="mbz-under">View all <Arrow size={14}/></Link>
               </div>
               <div className="mbx-grid">
-                {freeItems.slice(0, 5).map(d => (
-                  <Item key={d._id} to={'/donation/' + d._id} image={donationImage(d)} name={d.name}
+                {freeItems.slice(0, 5).map((d, i) => (
+                  <Item key={d._id} i={i} to={'/donation/' + d._id} image={donationImage(d)} name={d.name}
                     price="Free" by={d.donor && d.donor.name} flag="Free" flagLight/>
                 ))}
               </div>
@@ -260,9 +345,12 @@ export default function Home({location, history}) {
         </div>
       </div>
 
+      {/* ---------- crew photo + quote ---------- */}
+      {!filtering && <CrewQuote/>}
+
       {/* ---------- closing band ---------- */}
       <section className="mbx-band">
-        <div className="mbx-wrap">
+        <div className="mbx-wrap" data-rv="up">
           <div className="mbx-band-brand"><span className="mark">MB</span>MyBundl</div>
           <p>Rooted in campus.<br/>Built for tomorrow.</p>
           <Link to={sellLink} className="mbx-link" style={{color: '#fff'}}>Start selling <Arrow size={14}/></Link>
