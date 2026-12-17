@@ -8,6 +8,7 @@ import SwapIcon from '@material-ui/icons/SwapHoriz'
 import CheckIcon from '@material-ui/icons/CheckCircle'
 import auth from './../auth/auth-helper'
 import {read, saveListing, remove} from './api-product.js'
+import {read as readAuction, saveAuction, remove as removeAuction} from './../auction/api-auction.js'
 import {CURRENCY, formatPrice} from './../core/ui'
 import {
   CATEGORIES, SHOE_SIZES, CONDITIONS, GRADES, BRAND_SUGGESTIONS,
@@ -128,15 +129,33 @@ function PhotoSection({kind, items, required, onChange, setError}) {
 
 const EMPTY_PHOTOS = {front: [], back: [], sizing: [], defect: [], extra: []}
 
-// One form for posting a new item and for editing one.
-export default function ProductForm({productId}) {
-  const editing = !!productId
+// <input type="datetime-local"> value for a date, in the user's own timezone
+const localInput = (date) => {
+  const d = new Date(date)
+  const pad = (n) => (n < 10 ? '0' : '') + n
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+}
+const niceWhen = (v) => new Date(v).toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})
+
+// One form for posting a new item and for editing one: a fixed-price product
+// (productId) or an auction (auction=true, auctionId). Auctions use the same
+// item details and labelled photos; only price/quantity become starting bid and times.
+export default function ProductForm({productId, auction, auctionId}) {
+  const isAuction = !!auction
+  const itemId = isAuction ? auctionId : productId
+  const editing = !!itemId
   const jwt = auth.isAuthenticated()
   const me = jwt && jwt.user
-  const [values, setValues] = useState({
-    name: '', category: '', brand: '', price: '', quantity: '1', description: '',
-    condition: '', conditionGrade: '', noDefects: false, measureWidth: '', measureLength: '', shoeSize: ''
+  const [values, setValues] = useState(() => {
+    const now = new Date()
+    now.setSeconds(0, 0)
+    return {
+      name: '', category: '', brand: '', price: '', quantity: '1', description: '',
+      condition: '', conditionGrade: '', noDefects: false, measureWidth: '', measureLength: '', shoeSize: '',
+      startingBid: '', bidStart: localInput(now), bidEnd: localInput(now.getTime() + 3 * 86400000)
+    }
   })
+  const [bidCount, setBidCount] = useState(0)
   const [photos, setPhotos] = useState(EMPTY_PHOTOS)
   const [step, setStep] = useState('edit')
   const [error, setError] = useState('')
@@ -147,28 +166,34 @@ export default function ProductForm({productId}) {
   useEffect(() => {
     if (!editing) return
     const abortController = new AbortController()
-    read({productId: productId}, abortController.signal).then(data => {
+    const load = isAuction ? readAuction({auctionId: itemId}, abortController.signal) : read({productId: itemId}, abortController.signal)
+    load.then(data => {
       if (!data || data.error) return setError((data && data.error) || 'Could not load this item')
-      const ownerId = data.owner && data.owner._id ? data.owner._id : data.owner
+      const owner = isAuction ? data.seller : data.owner
+      const ownerId = owner && owner._id ? owner._id : owner
       if (me && ownerId && ownerId !== me._id) return setError('You can only edit your own items.')
       setValues({
-        name: data.name || '', category: CATEGORIES.indexOf(data.category) !== -1 ? data.category : '',
+        name: (isAuction ? data.itemName : data.name) || '', category: CATEGORIES.indexOf(data.category) !== -1 ? data.category : '',
         brand: data.brand || '', price: String(data.price === undefined ? '' : data.price),
         quantity: String(data.quantity === undefined ? '1' : data.quantity), description: data.description || '',
         condition: data.condition || '', conditionGrade: data.conditionGrade || '', noDefects: !!data.noDefects,
         measureWidth: data.measure && data.measure.width ? String(data.measure.width) : '',
         measureLength: data.measure && data.measure.length ? String(data.measure.length) : '',
-        shoeSize: data.shoeSize || ''
+        shoeSize: data.shoeSize || '',
+        startingBid: String(data.startingBid === undefined ? '' : data.startingBid),
+        bidStart: data.bidStart ? localInput(data.bidStart) : '', bidEnd: data.bidEnd ? localInput(data.bidEnd) : ''
       })
+      if (isAuction) setBidCount((data.bids || []).length)
+      const base = isAuction ? '/api/auctions/' : '/api/product/'
       const v = encodeURIComponent(data.updated || data.created || '')
-      const next = {front: [{key: newKey(), keep: true, src: '/api/product/image/' + data._id + '?v=' + v}], back: [], sizing: [], defect: [], extra: []}
+      const next = {front: [{key: newKey(), keep: true, src: base + 'image/' + data._id + '?v=' + v}], back: [], sizing: [], defect: [], extra: []}
       ;(data.photos || []).forEach(p => {
-        if (next[p.kind]) next[p.kind].push({key: newKey(), id: p._id, src: '/api/product/photo/' + p._id})
+        if (next[p.kind]) next[p.kind].push({key: newKey(), id: p._id, src: base + 'photo/' + p._id})
       })
       setPhotos(next)
     })
     return () => abortController.abort()
-  }, [productId])
+  }, [itemId])
 
   const set = (name) => (e) => setValues({...values, [name]: e.target.value})
   const setKind = (kind) => (items) => { setError(''); setPhotos({...photos, [kind]: items}) }
@@ -176,6 +201,7 @@ export default function ProductForm({productId}) {
   const used = values.condition === 'used'
   const measure = needsMeasure(values.category)
   const shoes = isShoes(values.category)
+  const locked = isAuction && bidCount > 0 // starting bid and times can't change once people have bid
 
   // same checks as the server, so problems show before uploading
   const problems = () => {
@@ -185,8 +211,15 @@ export default function ProductForm({productId}) {
     if (measure && !(Number(values.measureWidth) > 0 && Number(values.measureLength) > 0)) return 'Enter both measurements in inches.'
     if (!values.condition) return 'Choose the condition.'
     if (used && !values.conditionGrade) return 'Choose how used it is.'
-    if (values.price === '' || !(Number(values.price) >= 0)) return 'Set a price.'
-    if (!(Number(values.quantity) >= 1)) return 'Quantity must be at least 1.'
+    if (isAuction) {
+      if (values.startingBid === '' || !(Number(values.startingBid) >= 0)) return 'Set a starting bid.'
+      if (!values.bidStart || !values.bidEnd) return 'Set when the auction starts and ends.'
+      if (!locked && new Date(values.bidEnd) <= new Date(values.bidStart)) return 'The auction must end after it starts.'
+      if (!editing && new Date(values.bidEnd) <= new Date()) return 'The end time must be in the future.'
+    } else {
+      if (values.price === '' || !(Number(values.price) >= 0)) return 'Set a price.'
+      if (!(Number(values.quantity) >= 1)) return 'Quantity must be at least 1.'
+    }
     if (!photos.front.length) return 'Add a front photo.'
     if (!photos.back.length) return 'Add a back photo.'
     if (measure && !photos.sizing.length) return 'Add at least one sizing photo with the measuring tape.'
@@ -206,10 +239,17 @@ export default function ProductForm({productId}) {
     const p = problems()
     if (p) { setError(p); setStep('edit'); return }
     const form = new FormData()
+    const skip = isAuction ? ['price', 'quantity', 'bidStart', 'bidEnd'] : ['startingBid', 'bidStart', 'bidEnd']
     Object.keys(values).forEach(k => {
+      if (skip.indexOf(k) !== -1) return
       if (k === 'noDefects') form.append(k, values.noDefects && used ? 'true' : 'false')
       else form.append(k, values[k])
     })
+    // times go to the server as full ISO dates so the timezone is never lost
+    if (isAuction) {
+      form.append('bidStart', new Date(values.bidStart).toISOString())
+      form.append('bidEnd', new Date(values.bidEnd).toISOString())
+    }
     let n = 0
     const token = (item) => {
       if (item.blob) { const name = 'f' + (n++); form.append(name, item.blob, name + '.jpg'); return 'new:' + name }
@@ -225,7 +265,9 @@ export default function ProductForm({productId}) {
     form.append('layout', JSON.stringify(layout))
     setError('')
     setProgress(0)
-    const data = await saveListing(editing ? {productId: productId} : {userId: me._id}, {t: jwt.token}, form, setProgress)
+    const data = isAuction
+      ? await saveAuction(editing ? {auctionId: itemId} : {userId: me._id}, {t: jwt.token}, form, setProgress)
+      : await saveListing(editing ? {productId: itemId} : {userId: me._id}, {t: jwt.token}, form, setProgress)
     if (!data || data.error) {
       setProgress(-1)
       setStep('edit')
@@ -237,13 +279,15 @@ export default function ProductForm({productId}) {
 
   const onDelete = async () => {
     if (!window.confirm('Delete "' + values.name + '"? This cannot be undone.')) return
-    const data = await remove({productId: productId}, {t: jwt.token})
+    const data = isAuction
+      ? await removeAuction({auctionId: itemId}, {t: jwt.token})
+      : await remove({productId: itemId}, {t: jwt.token})
     if (!data || data.error) return setError((data && data.error) || 'Could not delete')
     setDeleted(true)
   }
 
-  if (doneId) return <Redirect to={'/product/' + doneId}/>
-  if (deleted) return <Redirect to={'/user/' + me._id}/>
+  if (doneId) return <Redirect to={(isAuction ? '/auction/' : '/product/') + doneId}/>
+  if (deleted) return <Redirect to={isAuction ? '/myauctions' : '/user/' + me._id}/>
 
   const allPhotos = [].concat(
     photos.front.map(p => ({p, label: 'Front'})),
@@ -276,8 +320,18 @@ export default function ProductForm({productId}) {
             <dt>Brand</dt><dd>{values.brand && values.brand !== 'Unbranded' ? values.brand : 'Unbranded'}</dd>
             {sizeLine && <><dt>Size</dt><dd>{sizeLine}</dd></>}
             <dt>Condition</dt><dd>{used ? 'Pre-loved · ' + values.conditionGrade + (values.noDefects ? ' · No visible defects' : ' · ' + photos.defect.length + ' defect photo(s)') : 'Brand new / unused'}</dd>
-            <dt>Price</dt><dd>{formatPrice(values.price)}</dd>
-            <dt>Quantity</dt><dd>{values.quantity}</dd>
+            {isAuction ? (
+              <>
+                <dt>Starting bid</dt><dd>{formatPrice(values.startingBid)}</dd>
+                <dt>Bidding opens</dt><dd>{niceWhen(values.bidStart)}</dd>
+                <dt>Bidding closes</dt><dd>{niceWhen(values.bidEnd)}</dd>
+              </>
+            ) : (
+              <>
+                <dt>Price</dt><dd>{formatPrice(values.price)}</dd>
+                <dt>Quantity</dt><dd>{values.quantity}</dd>
+              </>
+            )}
             {values.description && <><dt>Description</dt><dd style={{whiteSpace: 'pre-line'}}>{values.description}</dd></>}
           </dl>
 
@@ -289,7 +343,7 @@ export default function ProductForm({productId}) {
           <div style={{display: 'flex', gap: 10, justifyContent: 'space-between', marginTop: 24, flexWrap: 'wrap'}}>
             <button type="button" className="mb-btn ghost" onClick={() => setStep('edit')} disabled={progress >= 0}>Back to edit</button>
             <button type="button" className="mb-btn" onClick={publish} disabled={progress >= 0}>
-              {progress >= 0 ? 'Uploading...' : editing ? 'Save changes' : 'Publish listing'}
+              {progress >= 0 ? 'Uploading...' : editing ? 'Save changes' : isAuction ? 'Start auction' : 'Publish listing'}
             </button>
           </div>
         </div>
@@ -301,8 +355,10 @@ export default function ProductForm({productId}) {
   return (
     <div className="mb-container mb-page">
       <div className="mb-form-card mbf">
-        <span className="mb-tag dark">{editing ? 'Edit item' : 'Sell'} · Step 1 of 2</span>
-        <h1 className="mb-serif" style={{fontSize: 34, margin: '12px 0 4px'}}>{editing ? 'Edit your listing' : 'List an item'}</h1>
+        <span className="mb-tag dark">{isAuction ? (editing ? 'Edit auction' : 'Auction') : (editing ? 'Edit item' : 'Sell')} · Step 1 of 2</span>
+        <h1 className="mb-serif" style={{fontSize: 34, margin: '12px 0 4px'}}>
+          {isAuction ? (editing ? 'Edit your auction' : 'Start an auction') : (editing ? 'Edit your listing' : 'List an item')}
+        </h1>
         <p className="mb-muted" style={{margin: '0 0 22px'}}>Fill in the details and photos. You can review everything before it goes live.</p>
 
         <h2 className="mbf-h">1. Item details</h2>
@@ -373,16 +429,48 @@ export default function ProductForm({productId}) {
           </div>
         )}
 
-        <div className="mbf-2">
-          <div className="mbs-field">
-            <label htmlFor="pf-price">Price ({CURRENCY})</label>
-            <input id="pf-price" type="number" inputMode="decimal" min="0" step="0.5" value={values.price} onChange={set('price')} placeholder="e.g. 35"/>
+        {isAuction ? (
+          <>
+            {locked && <p className="mbf-locked">People have already bid, so the starting bid and times can't change. You can still edit the details and photos.</p>}
+            <div className="mbs-field">
+              <label htmlFor="pf-start-bid">Starting bid ({CURRENCY})</label>
+              <input id="pf-start-bid" type="number" inputMode="decimal" min="0" step="1" value={values.startingBid}
+                onChange={set('startingBid')} placeholder="e.g. 20" disabled={locked}/>
+            </div>
+            <div className="mbf-2">
+              <div className="mbs-field">
+                <label htmlFor="pf-bid-start">Bidding opens</label>
+                <input id="pf-bid-start" type="datetime-local" value={values.bidStart} onChange={set('bidStart')} disabled={locked}/>
+              </div>
+              <div className="mbs-field">
+                <label htmlFor="pf-bid-end">Bidding closes</label>
+                <input id="pf-bid-end" type="datetime-local" value={values.bidEnd} min={values.bidStart} onChange={set('bidEnd')} disabled={locked}/>
+              </div>
+            </div>
+            {!locked && (
+              <div className="mbf-chips" style={{margin: '-6px 0 16px'}}>
+                {[['1 day', 1], ['3 days', 3], ['5 days', 5], ['7 days', 7]].map(([label, d]) => (
+                  <button type="button" key={d}
+                    className={values.bidStart && values.bidEnd && Math.round((new Date(values.bidEnd) - new Date(values.bidStart)) / 86400000) === d ? 'on' : ''}
+                    onClick={() => setValues({...values, bidEnd: localInput(new Date(values.bidStart || Date.now()).getTime() + d * 86400000)})}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="mbf-2">
+            <div className="mbs-field">
+              <label htmlFor="pf-price">Price ({CURRENCY})</label>
+              <input id="pf-price" type="number" inputMode="decimal" min="0" step="0.5" value={values.price} onChange={set('price')} placeholder="e.g. 35"/>
+            </div>
+            <div className="mbs-field">
+              <label htmlFor="pf-qty">Quantity</label>
+              <input id="pf-qty" type="number" min="1" value={values.quantity} onChange={set('quantity')}/>
+            </div>
           </div>
-          <div className="mbs-field">
-            <label htmlFor="pf-qty">Quantity</label>
-            <input id="pf-qty" type="number" min="1" value={values.quantity} onChange={set('quantity')}/>
-          </div>
-        </div>
+        )}
         <div className="mbs-field">
           <label htmlFor="pf-desc">Description</label>
           <textarea id="pf-desc" rows={5} value={values.description} onChange={set('description')}
@@ -408,10 +496,10 @@ export default function ProductForm({productId}) {
         {error && <p className="mbs-error" role="alert">{error}</p>}
 
         <div style={{display: 'flex', gap: 10, justifyContent: 'space-between', marginTop: 24, flexWrap: 'wrap'}}>
-          <div>{editing && <button type="button" className="mb-btn ghost" onClick={onDelete}>Delete item</button>}</div>
+          <div>{editing && <button type="button" className="mb-btn ghost" onClick={onDelete}>{isAuction ? 'Delete auction' : 'Delete item'}</button>}</div>
           <div style={{display: 'flex', gap: 10}}>
-            <Link to={me ? '/user/' + me._id : '/'} className="mb-btn ghost">Cancel</Link>
-            <button type="button" className="mb-btn" onClick={goReview}>Review listing</button>
+            <Link to={isAuction ? '/myauctions' : me ? '/user/' + me._id : '/'} className="mb-btn ghost">Cancel</Link>
+            <button type="button" className="mb-btn" onClick={goReview}>{isAuction ? 'Review auction' : 'Review listing'}</button>
           </div>
         </div>
       </div>

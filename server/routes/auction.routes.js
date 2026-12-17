@@ -25,6 +25,9 @@ router.route('/api/auctions/:auctionId')
 router.route('/api/auctions/image/:auctionId')
   .get(auctionCtrl.photo, auctionCtrl.defaultPhoto)
 
+router.route('/api/auctions/photo/:photoId')
+  .get(auctionCtrl.extraPhoto)
+
 router.route('/api/auctions/defaultphoto')
   .get(auctionCtrl.defaultPhoto)
 

@@ -111,3 +111,17 @@ export {
   update,
   remove
 }
+
+// Create or update an auction with labelled photos, reporting upload progress
+// (same multipart layout as saveListing in product/api-product.js).
+export const saveAuction = (params, credentials, formData, onProgress) => new Promise((resolve) => {
+  const xhr = new XMLHttpRequest()
+  const url = params.auctionId ? '/api/auctions/' + params.auctionId : '/api/auctions/by/' + params.userId
+  xhr.open(params.auctionId ? 'PUT' : 'POST', url)
+  xhr.setRequestHeader('Accept', 'application/json')
+  xhr.setRequestHeader('Authorization', 'Bearer ' + credentials.t)
+  xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded / e.total * 100)) }
+  xhr.onload = () => { try { resolve(JSON.parse(xhr.responseText)) } catch (e) { resolve({error: 'Unexpected server reply'}) } }
+  xhr.onerror = () => resolve({error: 'Network error. Check your connection and try again.'})
+  xhr.send(formData)
+})

@@ -1,18 +1,21 @@
 import React, {useState, useEffect, useRef} from 'react'
 import {Link} from 'react-router-dom'
 import ArrowBackIcon from '@material-ui/icons/ArrowBack'
-import ExpandIcon from '@material-ui/icons/ExpandMore'
+import InfoIcon from '@material-ui/icons/InfoOutlined'
+import PersonIcon from '@material-ui/icons/PersonOutline'
 import GavelIcon from '@material-ui/icons/Gavel'
 import TimerIcon from '@material-ui/icons/TimerOutlined'
+import EventIcon from '@material-ui/icons/EventOutlined'
 import EmojiEventsIcon from '@material-ui/icons/EmojiEventsOutlined'
 import {read, listOpen} from './api-auction.js'
-import {readProfile} from './../social/api-social.js'
+import {readProfile, readReviews} from './../social/api-social.js'
 import auth from './../auth/auth-helper'
-import {Avatar, Stars, formatPrice} from './../core/ui'
-import {FitPhoto} from './../product/Product'
+import {Avatar, formatPrice} from './../core/ui'
+import {FitPhoto, Section, Gallery, buildGallery, ClothingFacts, SellerCard, SellerReviews, daysAgo} from './../product/ListingParts'
 import Bidding from './Bidding'
 
 const auctionImage = (a) => a && a._id ? '/api/auctions/image/' + a._id : '/api/auctions/defaultphoto'
+const whenText = (d) => new Date(d).toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})
 
 // "3 min ago", "2 h ago", "yesterday"...
 const timeAgo = (date) => {
@@ -58,13 +61,17 @@ function Countdown({end, now}) {
   )
 }
 
+// Auction item page: same layout as the product page (photos, details, seller,
+// rating & reviews), with bidding instead of Add to cart, a public bid history
+// that updates live, and other live auctions at the bottom.
 export default function Auction({match}) {
   const auctionId = match.params.auctionId
   const [auction, setAuction] = useState(null)
   const [error, setError] = useState('')
   const [seller, setSeller] = useState(null)
+  const [reviews, setReviews] = useState([])
   const [others, setOthers] = useState([])
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState({desc: true, info: true})
   const [fresh, setFresh] = useState(null) // id of a bid that just came in, to animate it
   const [bidError, setBidError] = useState('')
   const [me, setMe] = useState(null)
@@ -73,7 +80,7 @@ export default function Auction({match}) {
 
   useEffect(() => {
     setMe(auth.isAuthenticated() ? auth.isAuthenticated().user : null)
-    setAuction(null); setError(''); setSeller(null); setOthers([]); setFresh(null); setBidError('')
+    setAuction(null); setError(''); setSeller(null); setReviews([]); setOthers([]); setFresh(null); setBidError('')
     if (typeof window !== 'undefined') window.scrollTo(0, 0)
     const abortController = new AbortController()
     const signal = abortController.signal
@@ -81,10 +88,13 @@ export default function Auction({match}) {
     read({auctionId: auctionId}, signal).then(data => {
       if (!data || data.error) return setError((data && data.error) || 'This auction could not be found.')
       setAuction(data)
-      if (data.seller) readProfile({userId: data.seller._id}, signal).then(p => { if (p && !p.error) setSeller(p) })
+      if (data.seller) {
+        readProfile({userId: data.seller._id}, signal).then(p => { if (p && !p.error) setSeller(p) })
+        readReviews({userId: data.seller._id}, signal).then(r => { if (Array.isArray(r)) setReviews(r) })
+      }
     })
 
-    // "You might also like": other live auctions, other sellers first
+    // "You might also like": other live auctions, ending soonest first
     listOpen(signal).then(list => {
       if (!Array.isArray(list)) return
       const live = list.filter(a => a._id !== auctionId && new Date(a.bidStart) <= new Date())
@@ -98,7 +108,8 @@ export default function Auction({match}) {
     socket.emit('join auction room', {room: auctionId})
     socket.on('new bid', payload => {
       if (!payload || payload._id !== auctionId) return
-      setAuction(payload)
+      // keep the photo list from the first load (live updates only carry bids)
+      setAuction(prev => Object.assign({}, payload, {photos: prev ? prev.photos : payload.photos}))
       if (payload.bids && payload.bids[0]) setFresh(payload.bids[0]._id)
     })
     socket.on('bid error', msg => setBidError(msg))
@@ -123,16 +134,18 @@ export default function Auction({match}) {
     return <div className="mbp"><div className="mbp-wrap"><p className="mbp-muted" style={{padding: '80px 0'}}>Loading auction...</p></div></div>
   }
 
+  const owner = auction.seller
   const bids = auction.bids || []
   const top = bids[0]
   const started = now >= new Date(auction.bidStart)
   const ended = now >= new Date(auction.bidEnd)
   const live = started && !ended
-  const isMine = !!(me && auction.seller && auction.seller._id === me._id)
+  const isMine = !!(me && owner && owner._id === me._id)
   const current = top ? top.bid : auction.startingBid
   const minNext = top ? top.bid + 1 : (auction.startingBid || 1)
   const bidders = Object.keys(bids.reduce((m, b) => { if (b.bidder) m[b.bidder._id] = 1; return m }, {})).length
   const iAmTop = !!(me && top && top.bidder && top.bidder._id === me._id)
+  const {gallery, defectCount} = buildGallery(auctionImage(auction), auction.photos, '/api/auctions/photo/')
 
   const placeBid = (amount) => {
     if (!socketRef.current || !me) return
@@ -149,43 +162,49 @@ export default function Auction({match}) {
           <Link to="/auctions/all" aria-label="Back"><ArrowBackIcon/></Link>
           <Link to="/">Home</Link><i/>
           <Link to="/auctions/all">Auctions</Link><i/>
+          {auction.category && <><span className="mbp-muted" style={{fontSize: 'inherit'}}>{auction.category}</span><i/></>}
           <span>Auction details</span>
         </nav>
 
         <div className="mbp-main">
-          {/* ---------- left: photo ---------- */}
-          <div className="mbp-gallery">
-            <FitPhoto src={auctionImage(auction)} alt={auction.itemName} className="main"/>
+          {/* ---------- left: photos ---------- */}
+          <Gallery key={auction._id} gallery={gallery} alt={auction.itemName}>
             <span className={'mba-status ' + status.cls}>{live && <i/>}{status.text}</span>
-          </div>
+          </Gallery>
 
-          {/* ---------- right: bidding ---------- */}
+          {/* ---------- right: details + bidding ---------- */}
           <div className="mbp-info">
             <div className="mbp-chips">
-              <span className="mbp-chip dark"><GavelIcon/> Auction</span>
-              <span className="mbp-chip">{bids.length} bid{bids.length === 1 ? '' : 's'} · {bidders} bidder{bidders === 1 ? '' : 's'}</span>
+              {auction.category && <span className="mbp-chip">{auction.category}</span>}
+              {auction.brand && <span className="mbp-chip dark">{auction.brand}</span>}
+              <span className="mbp-chip"><GavelIcon/> Auction</span>
             </div>
             <h1 className="mbp-title">{auction.itemName}</h1>
 
-            <div className="mba-current">
+            <div className="mba-price">
               <div>
                 <small>{ended ? (top ? 'Winning bid' : 'No bids') : top ? 'Current bid' : 'Starting bid'}</small>
-                <b key={current} className="mb-pop">{formatPrice(current)}</b>
+                <div className="mbp-price"><span key={current} className="mb-pop" style={{display: 'inline-block'}}>{formatPrice(current)}</span></div>
               </div>
               {top && top.bidder && (
                 <div className="lead">
                   <small>{ended ? 'Won by' : 'Highest bidder'}</small>
-                  <span><Avatar name={top.bidder.name} size={26}/>{iAmTop ? 'You' : top.bidder.name}</span>
+                  <span><Avatar name={top.bidder.name} size={24}/>{iAmTop ? 'You' : top.bidder.name}</span>
                 </div>
               )}
             </div>
 
-            {!started && (
-              <div className="mbp-note"><TimerIcon/><span>Bidding opens <b>{new Date(auction.bidStart).toLocaleString()}</b></span></div>
-            )}
+            <div className="mbp-note">
+              <InfoIcon/>
+              <span>
+                {started ? <>Started <b>{daysAgo(auction.bidStart)}</b></> : <>Opens <b>{whenText(auction.bidStart)}</b></>}
+                {' · '}<b>{bids.length}</b> bid{bids.length === 1 ? '' : 's'} from <b>{bidders}</b> bidder{bidders === 1 ? '' : 's'}
+              </span>
+            </div>
+
             {live && (
               <>
-                <div className="mba-ends"><TimerIcon/> Ends {new Date(auction.bidEnd).toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})}</div>
+                <div className="mba-ends"><TimerIcon/> Ends {whenText(auction.bidEnd)}</div>
                 <Countdown end={auction.bidEnd} now={now}/>
               </>
             )}
@@ -198,37 +217,33 @@ export default function Auction({match}) {
               </div>
             )}
 
-            {live && (
-              isMine ? (
-                <div className="mbp-note"><GavelIcon/><span>This is your auction. Bids from other users appear below in real time.</span></div>
-              ) : me ? (
-                <Bidding minBid={minNext} onBid={placeBid} leading={iAmTop} error={bidError}/>
-              ) : (
-                <Link to={{pathname: '/signin', state: {from: {pathname: '/auction/' + auction._id}}}} className="mbp-btn">Sign in to place a bid</Link>
-              )
-            )}
-
-            {auction.description && (
-              <div className={'mbp-acc' + (open ? ' open' : '')}>
-                <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}><span>About this item</span><ExpandIcon/></button>
-                <div className="mbp-acc-body"><p className="mbp-desc">{auction.description}</p></div>
+            {/* actions: same row as the product page's Add to cart */}
+            {isMine ? (
+              <div className="mbp-actions">
+                <Link to={'/auction/edit/' + auction._id} className="mbp-btn grow">Edit your auction</Link>
               </div>
-            )}
+            ) : live && me ? (
+              <Bidding minBid={minNext} onBid={placeBid} leading={iAmTop} error={bidError}/>
+            ) : live ? (
+              <div className="mbp-actions">
+                <Link to={{pathname: '/signin', state: {from: {pathname: '/auction/' + auction._id}}}} className="mbp-btn grow">Sign in to place a bid</Link>
+                {owner && <Link to={'/user/' + owner._id} className="mbp-round" aria-label="Visit seller profile"><PersonIcon/></Link>}
+              </div>
+            ) : null}
 
-            {auction.seller && (
-              <Link to={'/user/' + auction.seller._id} className="mbp-seller">
-                <Avatar name={auction.seller.name} size={48}/>
-                <div className="who">
-                  <small>Auctioned by</small>
-                  <b>{auction.seller.name}</b>
-                  <span>
-                    <Stars value={seller ? seller.rating : 0} size={14}/>
-                    {seller && seller.ratingCount ? ' ' + seller.rating.toFixed(1) + ' (' + seller.ratingCount + ')' : ' New seller'}
-                  </span>
-                </div>
-                <span className="mbp-btn ghost sm">Visit profile</span>
-              </Link>
-            )}
+            <Section title="Description & condition" open={open.desc} onToggle={() => setOpen({...open, desc: !open.desc})}>
+              <p className="mbp-desc">{auction.description || 'The seller has not added a description yet. Visit their profile to ask about size and condition.'}</p>
+            </Section>
+
+            <Section title="Item details" open={open.info} onToggle={() => setOpen({...open, info: !open.info})}>
+              <div className="mbp-facts">
+                <ClothingFacts item={auction} defectCount={defectCount}/>
+                <div><span className="ic"><GavelIcon/></span><small>Starting bid</small><b>{formatPrice(auction.startingBid)}</b></div>
+                <div><span className="ic"><EventIcon/></span><small>Bidding closes</small><b>{whenText(auction.bidEnd)}</b></div>
+              </div>
+            </Section>
+
+            {owner && <SellerCard owner={owner} seller={seller} label="Auctioned by"/>}
           </div>
         </div>
 
@@ -260,6 +275,9 @@ export default function Auction({match}) {
           )}
         </section>
 
+        {/* ---------- seller rating & reviews (overall, not per item) ---------- */}
+        {owner && <SellerReviews key={owner._id} owner={owner} seller={seller} reviews={reviews}/>}
+
         {/* ---------- you might also like: other live auctions ---------- */}
         {others.length > 0 && (
           <section className="mbp-related">
@@ -275,7 +293,7 @@ export default function Auction({match}) {
                       <span className="mba-left">{shortLeft(a.bidEnd, now)}</span>
                     </div>
                     <b>{a.itemName}</b>
-                    <span className="meta">{a.seller ? 'by ' + a.seller.name : ''} · {a.bids ? a.bids.length : 0} bid{a.bids && a.bids.length === 1 ? '' : 's'}</span>
+                    <span className="meta">{[a.brand, a.category].filter(Boolean).join(' · ') || (a.seller ? 'by ' + a.seller.name : '')} · {a.bids ? a.bids.length : 0} bid{a.bids && a.bids.length === 1 ? '' : 's'}</span>
                     <span className="price"><small>{t ? 'Current bid' : 'Starts at'}</small>{formatPrice(t ? t.bid : a.startingBid)}</span>
                   </Link>
                 )

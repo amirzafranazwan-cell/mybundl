@@ -139,19 +139,23 @@ const SELLERS = [
 // bids: [bidder email, amount, hours ago], newest first
 const H = 3600000
 const AUCTIONS = [
-  {seller: 'denimden@mybundl.test', itemName: 'Vintage wash wide-leg jeans (auction)', image: 'shops/dd-3.jpg',
+  {seller: 'denimden@mybundl.test', itemName: 'Vintage wash wide-leg jeans (auction)',
+    category: 'Jeans', condition: 'used', conditionGrade: 'Excellent', noDefects: true, measure: {width: 32, length: 42}, image: 'shops/dd-3.jpg',
     startingBid: 30, endsIn: 3 * 24 * H,
     description: 'Dark vintage wash, super wide leg, faded thighs. Waist 32. Highest bid takes it.',
     bids: [['streetwise@mybundl.test', 48, 2], ['kampusbasics@mybundl.test', 42, 9], ['streetwise@mybundl.test', 36, 20], ['thriftlane@mybundl.test', 31, 30]]},
-  {seller: 'thriftlane@mybundl.test', itemName: '90s colour-block windbreaker', image: 'shops/tl-5.jpg',
+  {seller: 'thriftlane@mybundl.test', itemName: '90s colour-block windbreaker',
+    category: 'Windbreakers', condition: 'used', conditionGrade: 'Good', noDefects: true, measure: {width: 25, length: 27}, image: 'shops/tl-5.jpg',
     startingBid: 40, endsIn: 2 * 24 * H + 5 * H,
     description: 'Navy and cream retro windbreaker, full zip, size XL. A true 90s piece.',
     bids: [['smartcasual@mybundl.test', 57, 1], ['denimden@mybundl.test', 52, 6], ['demo.seller@mybundl.test', 45, 14]]},
-  {seller: 'streetwise@mybundl.test', itemName: 'Brown varsity jacket with letter patch', image: 'shops/sw-5.jpg',
+  {seller: 'streetwise@mybundl.test', itemName: 'Brown varsity jacket with letter patch',
+    category: 'Jackets', condition: 'used', conditionGrade: 'Like New', noDefects: true, measure: {width: 24, length: 26}, image: 'shops/sw-5.jpg',
     startingBid: 60, endsIn: 5 * 24 * H,
     description: 'Varsity bomber with cream sleeves and a chenille B patch. Size M, barely worn.',
     bids: [['kampusbasics@mybundl.test', 72, 3], ['thriftlane@mybundl.test', 65, 11]]},
-  {seller: 'smartcasual@mybundl.test', itemName: 'Pinstripe pleated wide trousers', image: 'shops/sc-4.jpg',
+  {seller: 'smartcasual@mybundl.test', itemName: 'Pinstripe pleated wide trousers',
+    category: 'Pants', condition: 'used', conditionGrade: 'Excellent', noDefects: true, measure: {width: 30, length: 41}, image: 'shops/sc-4.jpg',
     startingBid: 25, endsIn: 26 * H,
     description: 'Charcoal pinstripe with front pleats and a wide leg. Waist 30. Starting low!',
     bids: []}
@@ -187,8 +191,11 @@ async function seedAuctions() {
   for (const a of AUCTIONS) {
     const sellerId = ids[a.seller]
     if (!sellerId) continue
-    const existing = await Auction.findOne({seller: sellerId, itemName: a.itemName}).select('bidEnd')
+    const details = {category: a.category, condition: a.condition, conditionGrade: a.conditionGrade, noDefects: a.noDefects, measure: a.measure}
+    const existing = await Auction.findOne({seller: sellerId, itemName: a.itemName}).select('bidEnd category')
     if (existing) {
+      // older demo auctions were made before auctions had clothing details
+      if (!existing.get('category')) await Auction.updateOne({_id: existing._id}, details)
       if (new Date(existing.get('bidEnd')) <= new Date()) {
         await Auction.updateOne({_id: existing._id}, {bidEnd: new Date(now + a.endsIn)})
         console.log('Auction "' + a.itemName + '" had ended: extended')
@@ -196,7 +203,7 @@ async function seedAuctions() {
       continue
     }
     await Auction.create({
-      itemName: a.itemName, description: a.description, startingBid: a.startingBid, seller: sellerId,
+      itemName: a.itemName, description: a.description, startingBid: a.startingBid, seller: sellerId, ...details,
       image: {data: fs.readFileSync(path.join(__dirname, 'demo-images', a.image)), contentType: 'image/jpeg'},
       created: new Date(now - 2 * 24 * H), bidStart: new Date(now - 2 * 24 * H), bidEnd: new Date(now + a.endsIn),
       bids: a.bids.filter(b => ids[b[0]]).map(b => ({bidder: ids[b[0]], bid: b[1], time: new Date(now - b[2] * H)}))
