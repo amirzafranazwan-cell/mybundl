@@ -1,7 +1,5 @@
 import React, {useState, useEffect} from 'react'
 import TextField from '@material-ui/core/TextField'
-import FormControlLabel from '@material-ui/core/FormControlLabel'
-import Switch from '@material-ui/core/Switch'
 import CameraIcon from '@material-ui/icons/CameraAltOutlined'
 import auth from './../auth/auth-helper'
 import {read, update} from './api-user.js'
@@ -16,7 +14,6 @@ export default function EditProfile({match}) {
     email: '',
     password: '',
     about: '',
-    seller: false,
     redirectToProfile: false,
     error: ''
   })
@@ -33,7 +30,7 @@ export default function EditProfile({match}) {
       if (data && data.error) {
         setValues(v => ({...v, error: data.error}))
       } else if (data) {
-        setValues(v => ({...v, name: data.name, email: data.email, seller: data.seller, about: data.about || ''}))
+        setValues(v => ({...v, name: data.name, email: data.email, about: data.about || ''}))
       }
     })
     readProfile({userId: userId}, signal).then(data => {
@@ -48,8 +45,7 @@ export default function EditProfile({match}) {
       name: values.name || undefined,
       email: values.email || undefined,
       password: values.password || undefined,
-      about: values.about,
-      seller: values.seller
+      about: values.about
     }
     const data = await update({userId: userId}, {t: jwt.token}, user)
     if (!data || data.error) {
@@ -92,7 +88,7 @@ export default function EditProfile({match}) {
     <div className="mb-container mb-page">
       <div className="mb-form-card">
         <h1 className="mb-serif" style={{fontSize: 36, margin: '0 0 4px'}}>Edit profile</h1>
-        <p className="mb-muted" style={{margin: '0 0 20px'}}>This is what other students see on your shop page.</p>
+        <p className="mb-muted" style={{margin: '0 0 20px'}}>This is your shop page: what other students see when they visit you.</p>
 
         <label style={{fontWeight: 600, fontSize: 14}}>Profile banner</label>
         <div className={'mb-banner-pick' + previewClass} style={previewStyle}>
@@ -103,21 +99,11 @@ export default function EditProfile({match}) {
         </div>
 
         <TextField id="name" label="Name" fullWidth value={values.name} onChange={handleChange('name')} margin="normal" variant="outlined"/>
-        <TextField id="about" label="About you / your shop" fullWidth multiline rows={3}
+        <TextField id="about" label="About you" fullWidth multiline rows={3}
           placeholder="e.g. Vintage tees & baggy jeans. Meet-up at UTHM Parit Raja."
           value={values.about} onChange={handleChange('about')} margin="normal" variant="outlined"/>
         <TextField id="email" type="email" label="Email" fullWidth value={values.email} onChange={handleChange('email')} margin="normal" variant="outlined"/>
         <TextField id="password" type="password" label="New password (leave blank to keep)" fullWidth value={values.password} onChange={handleChange('password')} margin="normal" variant="outlined"/>
-
-        <div className="mb-panel" style={{marginTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 18px'}}>
-          <div>
-            <b style={{fontSize: 14}}>Seller account</b>
-            <div className="mb-muted" style={{fontSize: 13}}>Turn on to open a shop and start auctions.</div>
-          </div>
-          <FormControlLabel style={{margin: 0}}
-            control={<Switch color="primary" checked={!!values.seller} onChange={(e, checked) => setValues({...values, seller: checked})}/>}
-            label={values.seller ? 'On' : 'Off'}/>
-        </div>
 
         {values.error && <p style={{color: 'var(--sale)', marginTop: 16}}>{values.error}</p>}
 

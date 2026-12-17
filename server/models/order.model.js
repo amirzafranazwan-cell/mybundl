@@ -2,7 +2,7 @@ import mongoose from 'mongoose'
 const CartItemSchema = new mongoose.Schema({
   product: {type: mongoose.Schema.ObjectId, ref: 'Product'},
   quantity: Number,
-  shop: {type: mongoose.Schema.ObjectId, ref: 'Shop'},
+  seller: {type: mongoose.Schema.ObjectId, ref: 'User'},
   status: {type: String,
     default: 'Not processed',
     enum: ['Not processed' , 'Processing', 'Shipped', 'Delivered', 'Cancelled']}

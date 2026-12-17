@@ -1,5 +1,4 @@
 import User from '../models/user.model'
-import Shop from '../models/shop.model'
 import Product from '../models/product.model'
 import errorHandler from './../helpers/dbErrorHandler'
 import formidable from 'formidable'
@@ -96,11 +95,7 @@ const rate = async (req, res) => {
   }
 }
 
-const populateSeller = {
-  path: 'shop',
-  select: '_id name owner',
-  populate: {path: 'owner', select: '_id name'}
-}
+const populateSeller = {path: 'owner', select: '_id name'}
 
 // All clothes from every seller, newest first (home page)
 const feed = async (req, res) => {
@@ -118,11 +113,10 @@ const feed = async (req, res) => {
   }
 }
 
-// Clothes listed by one user, across all of their shops (profile page)
+// Clothes listed by one user (their profile = their shop)
 const productsBySeller = async (req, res) => {
   try {
-    const shops = await Shop.find({owner: req.profile._id}).select('_id')
-    let products = await Product.find({shop: {$in: shops.map(s => s._id)}})
+    let products = await Product.find({owner: req.profile._id})
       .sort('-created').select('-image').populate(populateSeller).exec()
     res.json(products)
   } catch (err) {
@@ -130,19 +124,14 @@ const productsBySeller = async (req, res) => {
   }
 }
 
-// Users who currently have clothes posted (All Shops page)
+// Users who currently have clothes posted (Shops page)
 const listSellers = async (req, res) => {
   try {
-    const shops = await Shop.find({owner: {$ne: null}}).select('_id owner')
-    const ownerOfShop = {}
-    shops.forEach(s => { ownerOfShop[String(s._id)] = String(s.owner) })
-
-    const products = await Product.find({shop: {$in: shops.map(s => s._id)}})
-      .sort('-created').select('_id shop')
+    const products = await Product.find({owner: {$ne: null}})
+      .sort('-created').select('_id owner')
     const byOwner = {}
     products.forEach(p => {
-      const owner = ownerOfShop[String(p.shop)]
-      if (!owner) return
+      const owner = String(p.owner)
       byOwner[owner] = byOwner[owner] || []
       byOwner[owner].push(String(p._id))
     })

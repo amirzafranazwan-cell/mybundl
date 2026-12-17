@@ -16,7 +16,7 @@ const cart = {
       cart.push({
         product: item,
         quantity: 1,
-        shop: item.shop._id
+        seller: item.owner && item.owner._id ? item.owner._id : item.owner
       })
       localStorage.setItem('cart', JSON.stringify(cart))
       cb()

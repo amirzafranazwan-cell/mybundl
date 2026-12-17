@@ -62,7 +62,7 @@ const useStyles = makeStyles(theme => ({
 
 export default function Product ({match}) {
   const classes = useStyles()
-  const [product, setProduct] = useState({shop:{}})
+  const [product, setProduct] = useState({owner:{}})
   const [suggestions, setSuggestions] = useState([])
   const [error, setError] = useState('')
     useEffect(() => {
@@ -124,11 +124,11 @@ export default function Product ({match}) {
                   <Typography component="p" variant="subtitle1" className={classes.subheading}>
                     {product.description}<br/>
                     <span className={classes.price}>$ {product.price}</span>
-                    <Link to={'/shops/'+product.shop._id} className={classes.link}>
+                    {product.owner && product.owner._id && <Link to={'/user/'+product.owner._id} className={classes.link}>
                       <span>
-                        <Icon className={classes.icon}>shopping_basket</Icon> {product.shop.name}
+                        <Icon className={classes.icon}>person</Icon> Sold by {product.owner.name}
                       </span>
-                    </Link>
+                    </Link>}
                   </Typography>
 
                 </div>

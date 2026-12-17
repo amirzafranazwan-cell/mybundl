@@ -1,13 +1,14 @@
 import express from 'express'
 import productCtrl from '../controllers/product.controller'
 import authCtrl from '../controllers/auth.controller'
-import shopCtrl from '../controllers/shop.controller'
+import userCtrl from '../controllers/user.controller'
 
 const router = express.Router()
 
-router.route('/api/products/by/:shopId')
-  .post(authCtrl.requireSignin, shopCtrl.isOwner, productCtrl.create)
-  .get(productCtrl.listByShop)
+// a user's own products (anyone signed in can sell)
+router.route('/api/products/by/:userId')
+  .post(authCtrl.requireSignin, authCtrl.hasAuthorization, productCtrl.create)
+  .get(productCtrl.listByOwner)
 
 router.route('/api/products/latest')
   .get(productCtrl.listLatest)
@@ -29,11 +30,11 @@ router.route('/api/product/image/:productId')
 router.route('/api/product/defaultphoto')
   .get(productCtrl.defaultPhoto)
 
-router.route('/api/product/:shopId/:productId')
-  .put(authCtrl.requireSignin, shopCtrl.isOwner, productCtrl.update)
-  .delete(authCtrl.requireSignin, shopCtrl.isOwner, productCtrl.remove)
+router.route('/api/product/:productId')
+  .put(authCtrl.requireSignin, productCtrl.isOwner, productCtrl.update)
+  .delete(authCtrl.requireSignin, productCtrl.isOwner, productCtrl.remove)
 
-router.param('shopId', shopCtrl.shopByID)
+router.param('userId', userCtrl.userByID)
 router.param('productId', productCtrl.productByID)
 
 export default router

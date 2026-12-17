@@ -10,7 +10,7 @@ import ExpandMore from '@material-ui/icons/ExpandMore'
 import Collapse from '@material-ui/core/Collapse'
 import Divider from '@material-ui/core/Divider'
 import auth from './../auth/auth-helper'
-import {listByShop} from './api-order.js'
+import {listBySeller} from './api-order.js'
 import ProductOrderEdit from './ProductOrderEdit'
 
 const useStyles = makeStyles(theme => ({
@@ -36,7 +36,8 @@ const useStyles = makeStyles(theme => ({
     backgroundColor:'#f8f8f8'
   }
 }))
-export default function ShopOrders({match}) {
+// Orders that include items you sold
+export default function SellerOrders() {
   const classes = useStyles()
   const [orders, setOrders] = useState([])
   const [open, setOpen] = useState(0)
@@ -46,8 +47,8 @@ export default function ShopOrders({match}) {
     useEffect(() => {
       const abortController = new AbortController()
       const signal = abortController.signal
-      listByShop({
-        shopId: match.params.shopId
+      listBySeller({
+        userId: jwt.user._id
       }, {t: jwt.token}, signal).then((data) => {
         if (data.error) {
           console.log(data)
@@ -74,8 +75,9 @@ export default function ShopOrders({match}) {
     <div>
       <Paper className={classes.root} elevation={4}>
         <Typography type="title" className={classes.title}>
-          Orders in {match.params.shop}
+          Orders for your items
         </Typography>
+        {orders.length === 0 && <Typography style={{padding: 8, color: '#6f6c65'}}>No orders yet. When someone buys one of your items it shows up here.</Typography>}
         <List dense >
           {orders.map((order, index) => {
             return   <span key={index}>
@@ -84,7 +86,7 @@ export default function ShopOrders({match}) {
                 {open == index ? <ExpandLess /> : <ExpandMore />}
               </ListItem><Divider/>
               <Collapse component="li" in={open == index} timeout="auto" unmountOnExit>
-                <ProductOrderEdit shopId={match.params.shopId} order={order} orderIndex={index} updateOrders={updateOrders}/>
+                <ProductOrderEdit order={order} orderIndex={index} updateOrders={updateOrders}/>
                 <div className={classes.customerDetails}>
                   <Typography type="subheading" component="h3" className={classes.subheading}>
                     Deliver to:

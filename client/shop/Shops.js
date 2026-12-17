@@ -5,7 +5,7 @@ import StoreIcon from '@material-ui/icons/StorefrontOutlined'
 import {listSellers} from './../social/api-social.js'
 import {Avatar, Stars, Empty, bannerStyle, bannerClass} from './../core/ui'
 
-// "All Shops" = every user who currently has clothes posted
+// "Shops" = every user who currently has clothes posted (a user's profile is their shop)
 export default function Shops() {
   const [sellers, setSellers] = useState([])
   const [loaded, setLoaded] = useState(false)
@@ -39,7 +39,7 @@ export default function Shops() {
         <Empty icon={<StoreIcon style={{fontSize: 44, color: 'var(--green)'}}/>}
           title={filter ? 'No seller by that name' : 'No shops yet'}
           text={filter ? 'Check the spelling and try again.' : 'Sellers show up here once they post their first item.'}
-          action={!filter && <Link to="/seller/shops" className="mb-btn">Open your shop</Link>}/>
+          action={!filter && <Link to="/sell" className="mb-btn">Post an item</Link>}/>
       ) : (
         <div className="mb-grid three">
           {shown.map(s => (

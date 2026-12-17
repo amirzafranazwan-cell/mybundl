@@ -3,7 +3,7 @@
 **Sell it. Bid it. Give it.**
 
 MyBundl is a preloved clothing ("online bundle") marketplace for BIK 20803 Creativity and Innovation (UTHM, Section 1).
-Users can open a shop and **sell** clothes, run live **auctions** with real-time bidding, and (coming next) **donate** clothes for free.
+Every user's profile is their shop: post clothes to **sell**, run live **auctions** with real-time bidding, and **give away** clothes for free.
 
 Built with the MERN stack (MongoDB, Express, React, Node.js) and Socket.IO for live bidding.
 Based on the open-source [MERN Marketplace with bidding](https://github.com/PacktPublishing/Full-Stack-React-Projects-Second-Edition/tree/master/Chapter09/mern-marketplace-bidding) by Shama Hoque (MIT licence, see LICENSE.md).
@@ -36,7 +36,7 @@ npm start
 
 ## Folder structure
 ```
-client/    React website (pages for shops, products, auctions, cart, users)
+client/    React website (home, profiles/shops, products, auctions, free items, cart)
 server/    Express API, MongoDB models, live bidding (Socket.IO)
 config/    Settings (read from .env)
 ```

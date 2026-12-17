@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom'
 import CameraIcon from '@material-ui/icons/CameraAltOutlined'
 import EditIcon from '@material-ui/icons/Edit'
 import StoreIcon from '@material-ui/icons/StorefrontOutlined'
+import AddIcon from '@material-ui/icons/Add'
 import PersonAddIcon from '@material-ui/icons/PersonAddOutlined'
 import FollowingIcon from '@material-ui/icons/HowToRegOutlined'
 import StarIcon from '@material-ui/icons/Star'
@@ -117,7 +118,7 @@ export default function Profile({match, history}) {
   if (error) {
     return (
       <div className="mb-container mb-page">
-        <Empty title="Profile not found" text={error} action={<Link to="/shops/all" className="mb-btn">Browse shops</Link>}/>
+        <Empty title="Profile not found" text={error} action={<Link to="/shops/all" className="mb-btn">Browse sellers</Link>}/>
       </div>
     )
   }
@@ -149,7 +150,7 @@ export default function Profile({match, history}) {
         <div style={{paddingBottom: 8}}>
           <h1 className="mb-profile-name">{profile.name}</h1>
           <div className="mb-profile-sub">
-            {profile.seller && <span className="mb-tag green">Seller</span>}
+            {items.length > 0 && <span className="mb-tag green">Selling {items.length}</span>}
             <span>Joined {joined}</span>
           </div>
         </div>
@@ -157,9 +158,8 @@ export default function Profile({match, history}) {
           {isMe ? (
             <>
               <Link to={'/user/edit/' + profile._id} className="mb-btn ghost"><EditIcon style={{fontSize: 17}}/> Edit profile</Link>
-              {profile.seller
-                ? <Link to="/seller/shops" className="mb-btn"><StoreIcon style={{fontSize: 18}}/> Manage shop</Link>
-                : <Link to={'/user/edit/' + profile._id} className="mb-btn green">Become a seller</Link>}
+              <Link to="/seller/orders" className="mb-btn ghost"><StoreIcon style={{fontSize: 18}}/> My sales</Link>
+              <Link to="/sell" className="mb-btn"><AddIcon style={{fontSize: 18}}/> Post an item</Link>
             </>
           ) : (
             <button className={'mb-btn' + (following ? ' ghost' : '')} onClick={onFollow} disabled={busy}>
@@ -204,14 +204,14 @@ export default function Profile({match, history}) {
         <Empty icon={<BagIcon style={{fontSize: 44, color: 'var(--green)'}}/>}
           title="Nothing on the rack yet"
           text={isMe ? 'Post your first shirt or pants to start selling.' : profile.name + " hasn't listed anything yet."}
-          action={isMe && <Link to={profile.seller ? '/seller/shops' : '/user/edit/' + profile._id} className="mb-btn">List an item</Link>}/>
+          action={isMe && <Link to="/sell" className="mb-btn">Post an item</Link>}/>
       ) : (
         <div className="mb-ig">
           {items.map(p => (
-            <Link key={p._id} to={'/product/' + p._id} title={p.name}>
+            <Link key={p._id} to={(isMe ? '/product/edit/' : '/product/') + p._id} title={isMe ? 'Edit ' + p.name : p.name}>
               <img src={productImage(p)} alt={p.name} loading="lazy" style={p.quantity > 0 ? null : {filter: 'grayscale(1)', opacity: .6}}/>
               {!(p.quantity > 0) && <span className="mb-tag dark sold">Sold out</span>}
-              <div className="over"><b>{formatPrice(p.price)}</b><span>{p.name}</span></div>
+              <div className="over"><b>{formatPrice(p.price)}</b><span>{isMe ? 'Tap to edit · ' + p.name : p.name}</span></div>
             </Link>
           ))}
         </div>
@@ -221,7 +221,7 @@ export default function Profile({match, history}) {
         <Empty icon={<GavelIcon style={{fontSize: 44, color: 'var(--green)'}}/>}
           title="No open auctions"
           text={isMe ? 'Put a special piece up for bidding.' : profile.name + ' has no auctions running right now.'}
-          action={isMe && profile.seller && <Link to="/auction/new" className="mb-btn">Start an auction</Link>}/>
+          action={isMe && <Link to="/auction/new" className="mb-btn">Start an auction</Link>}/>
       ) : (
         <div className="mb-grid">
           {auctions.map(a => <AuctionCard key={a._id} auction={a} now={now}/>)}
@@ -247,7 +247,7 @@ export default function Profile({match, history}) {
               <div className="mb-muted" style={{fontSize: 13}}>Signed in account</div>
             </div>
             <div style={{display: 'flex', gap: 10, alignItems: 'center'}}>
-              {account && account.seller && (account.stripe_seller
+              {account && (account.stripe_seller
                 ? <span className="mb-tag green">Stripe connected</span>
                 : <a href={'https://connect.stripe.com/oauth/authorize?response_type=code&client_id=' + config.stripe_connect_test_client_id + '&scope=read_write'}>
                     <img src={stripeButton} alt="Connect with Stripe"/>

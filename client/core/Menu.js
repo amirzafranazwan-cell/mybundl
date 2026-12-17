@@ -84,12 +84,12 @@ const Menu = withRouter(({history, location}) => {
             <button type="button" className="mbh-act" onClick={() => setSearchOpen(!searchOpen)} aria-expanded={searchOpen}>
               {searchOpen ? <CloseIcon/> : <SearchIcon/>}<span>Search</span>
             </button>
-            {user && user.seller && (
-              <Link to="/seller/shops" className="mbh-act"><AddIcon/><span>Sell</span></Link>
+            {user && (
+              <Link to="/sell" className="mbh-act"><AddIcon/><span>Sell</span></Link>
             )}
             {user ? (
               <>
-                <Link to={'/user/' + user._id} className="mbh-act"><PersonIcon/><span>{user.name.split(' ')[0]}</span></Link>
+                <Link to={'/user/' + user._id} className="mbh-act"><PersonIcon/><span>{(user.name || 'Profile').split(' ')[0]}</span></Link>
                 <button type="button" className="mbh-act icon-only" title="Sign out"
                   onClick={() => auth.clearJWT(() => { setJwt(false); history.push('/') })}>
                   <ExitIcon/>

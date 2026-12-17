@@ -70,7 +70,6 @@ export default function ProductOrderEdit (props){
 
     if (event.target.value == "Cancelled") {
       cancelProduct({
-          shopId: props.shopId,
           productId: product.product._id
         }, {
           t: jwt.token
@@ -96,7 +95,6 @@ export default function ProductOrderEdit (props){
     } else if (event.target.value == "Processing") {
       processCharge({
           userId: jwt.user._id,
-          shopId: props.shopId,
           orderId: order._id
         }, {
           t: jwt.token
@@ -121,7 +119,7 @@ export default function ProductOrderEdit (props){
         })
     } else {
       update({
-          shopId: props.shopId
+          userId: jwt.user._id
         }, {
           t: jwt.token
         }, {
@@ -152,7 +150,7 @@ export default function ProductOrderEdit (props){
       <List disablePadding style={{backgroundColor:'#f8f8f8'}}>
         {props.order.products.map((item, index) => {
           return <span key={index}>
-                  { item.shop == props.shopId &&
+                  { String(item.seller && item.seller._id ? item.seller._id : item.seller) === String(jwt.user._id) &&
                     <ListItem button className={classes.nested}>
                       <ListItemText
                         primary={<div>
@@ -191,7 +189,6 @@ export default function ProductOrderEdit (props){
     </div>)
 }
 ProductOrderEdit.propTypes = {
-  shopId: PropTypes.string.isRequired,
   order: PropTypes.object.isRequired,
   orderIndex: PropTypes.number.isRequired,
   updateOrders: PropTypes.func.isRequired

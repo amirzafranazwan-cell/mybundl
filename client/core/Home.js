@@ -103,7 +103,7 @@ export default function Home({location, history}) {
     history.push('/' + (qs ? '?' + qs : ''))
   }
 
-  const sellLink = user ? (user.seller ? '/seller/shops' : '/user/edit/' + user._id) : '/signup'
+  const sellLink = user ? '/sell' : '/signup'
   const filtering = !!search || category !== 'All'
   const year = new Date().getFullYear()
 

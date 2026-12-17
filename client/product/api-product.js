@@ -1,7 +1,7 @@
 import queryString from 'query-string'
 const create = async (params, credentials, product) => {
   try {
-    let response = await fetch('/api/products/by/'+ params.shopId, {
+    let response = await fetch('/api/products/by/'+ params.userId, {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
@@ -29,7 +29,7 @@ const read = async (params, signal) => {
 
 const update = async (params, credentials, product) => {
   try {
-    let response = await fetch('/api/product/' + params.shopId +'/'+params.productId, {
+    let response = await fetch('/api/product/' + params.productId, {
       method: 'PUT',
       headers: {
         'Accept': 'application/json',
@@ -45,7 +45,7 @@ const update = async (params, credentials, product) => {
 
 const remove = async (params, credentials) => {
   try {
-    let response = await fetch('/api/product/' + params.shopId +'/'+params.productId, {
+    let response = await fetch('/api/product/' + params.productId, {
       method: 'DELETE',
       headers: {
         'Accept': 'application/json',
@@ -59,9 +59,9 @@ const remove = async (params, credentials) => {
   }
 }
 
-const listByShop = async (params, signal) => {
+const listByOwner = async (params, signal) => {
   try {
-    let response = await fetch('/api/products/by/'+params.shopId, {
+    let response = await fetch('/api/products/by/'+params.userId, {
       method: 'GET',
       signal: signal
     })
@@ -124,7 +124,7 @@ export {
   read,
   update,
   remove,
-  listByShop,
+  listByOwner,
   listLatest,
   listRelated,
   listCategories,
