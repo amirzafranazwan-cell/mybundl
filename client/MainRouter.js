@@ -19,7 +19,6 @@ import NewProduct from './product/NewProduct'
 import EditProduct from './product/EditProduct'
 import Product from './product/Product'
 import Cart from './cart/Cart'
-import StripeConnect from './user/StripeConnect'
 import SellerOrders from './order/SellerOrders'
 import Order from './order/Order'
 import MyAuctions from './auction/MyAuctions'
@@ -48,10 +47,9 @@ const MainRouter = () => {
         <Route path="/marketplace" component={Marketplace}/>
         <Route path="/shops/all" render={() => <Redirect to="/marketplace"/>}/>
 
-        <Route path="/order/:orderId" component={Order}/>
+        <PrivateRoute path="/order/:orderId" component={Order}/>
         <PrivateRoute path="/seller/orders" component={SellerOrders}/>
 
-        <Route path="/seller/stripe/connect" component={StripeConnect}/>
         <PrivateRoute path="/myauctions" component={MyAuctions}/>
         <PrivateRoute path="/auction/new" component={NewAuction}/>
         <PrivateRoute path="/auction/edit/:auctionId" component={EditAuction}/>

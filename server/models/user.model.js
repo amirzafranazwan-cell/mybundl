@@ -28,8 +28,6 @@ const UserSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
-  stripe_seller: {},
-  stripe_customer: {},
   // MyBundl social profile (new fields; old users simply start empty)
   about: {
     type: String,

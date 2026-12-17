@@ -50,6 +50,7 @@ export default function SellerOrders() {
       listBySeller({
         userId: jwt.user._id
       }, {t: jwt.token}, signal).then((data) => {
+        if (data.aborted) return
         if (data.error) {
           console.log(data)
         } else {
@@ -77,7 +78,7 @@ export default function SellerOrders() {
         <Typography type="title" className={classes.title}>
           Orders for your items
         </Typography>
-        {orders.length === 0 && <Typography style={{padding: 8, color: '#6f6c65'}}>No orders yet. When someone buys one of your items it shows up here.</Typography>}
+        {orders.length === 0 && <Typography style={{padding: 8, color: '#6f6c65'}}>No paid orders yet. When someone buys and pays for one of your items it shows up here.</Typography>}
         <List dense >
           {orders.map((order, index) => {
             return   <span key={index}>
@@ -92,6 +93,7 @@ export default function SellerOrders() {
                     Deliver to:
                   </Typography>
                   <Typography type="subheading" component="h3" color="primary"><strong>{order.customer_name}</strong> ({order.customer_email})</Typography>
+                  {order.customer_phone && <Typography type="subheading" component="h3" color="primary">Phone: {order.customer_phone}</Typography>}
                   <Typography type="subheading" component="h3" color="primary">{order.delivery_address.street}</Typography>
                   <Typography type="subheading" component="h3" color="primary">{order.delivery_address.city}, {order.delivery_address.state} {order.delivery_address.zipcode}</Typography>
                   <Typography type="subheading" component="h3" color="primary">{order.delivery_address.country}</Typography><br/>

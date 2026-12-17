@@ -9,6 +9,7 @@ import Divider from '@material-ui/core/Divider'
 import auth from './../auth/auth-helper'
 import {listByUser} from './api-order.js'
 import {Link} from 'react-router-dom'
+import {formatPrice} from './../core/ui'
 
 const useStyles = makeStyles(theme => ({
   root: theme.mixins.gutters({
@@ -33,7 +34,8 @@ export default function MyOrders(){
     const signal = abortController.signal
     listByUser({
       userId: jwt.user._id
-    }, {t: jwt.token}).then((data) => {
+    }, {t: jwt.token}, signal).then((data) => {
+      if (data.aborted) return
       if (data.error) {
         console.log(data.error)
       } else {
@@ -55,7 +57,10 @@ export default function MyOrders(){
             return <span key={i}>
                       <Link to={"/order/"+order._id}>
                         <ListItem button>
-                          <ListItemText primary={<strong>{"Order # "+order._id}</strong>} secondary={(new Date(order.created)).toDateString()}/>
+                          <ListItemText primary={<strong>{"Order #" + String(order._id).slice(-8).toUpperCase()}</strong>}
+                            secondary={(new Date(order.created)).toDateString() +
+                              (order.total != null ? ' · ' + formatPrice(order.total) : '') +
+                              ' · ' + ({paid: 'Paid', unpaid: 'Waiting for payment', failed: 'Payment failed'}[order.payment && order.payment.status] || 'Paid')}/>
                         </ListItem>
                       </Link>
                       <Divider/>

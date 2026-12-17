@@ -10,8 +10,6 @@ import StarIcon from '@material-ui/icons/Star'
 import GavelIcon from '@material-ui/icons/Gavel'
 import BagIcon from '@material-ui/icons/LocalMallOutlined'
 import auth from './../auth/auth-helper'
-import config from './../../config/config'
-import stripeButton from './../assets/images/stripeButton.png'
 import MyOrders from './../order/MyOrders'
 import Auctions from './../auction/Auctions'
 import DeleteUser from './DeleteUser'
@@ -206,14 +204,32 @@ export default function Profile({match, history}) {
           text={isMe ? 'Post your first shirt or pants to start selling.' : profile.name + " hasn't listed anything yet."}
           action={isMe && <Link to="/sell" className="mb-btn">Post an item</Link>}/>
       ) : (
-        <div className="mb-ig">
-          {items.map(p => (
-            <Link key={p._id} to={(isMe ? '/product/edit/' : '/product/') + p._id} title={isMe ? 'Edit ' + p.name : p.name}>
-              <img src={productImage(p)} alt={p.name} loading="lazy" style={p.quantity > 0 ? null : {filter: 'grayscale(1)', opacity: .6}}/>
-              {!(p.quantity > 0) && <span className="mb-tag dark sold">Sold out</span>}
-              <div className="over"><b>{formatPrice(p.price)}</b><span>{isMe ? 'Tap to edit · ' + p.name : p.name}</span></div>
-            </Link>
-          ))}
+        <div className="mb-pgrid">
+          {items.map(p => {
+            const sold = !(p.quantity > 0)
+            const blurb = (p.description && p.description.trim()) ||
+              [p.conditionGrade, p.category].filter(Boolean).join(' · ')
+            return (
+              <Link key={p._id} className={'mb-pcard' + (sold ? ' sold' : '')}
+                to={(isMe ? '/product/edit/' : '/product/') + p._id} title={isMe ? 'Edit ' + p.name : p.name}>
+                <div className="mb-pcard-media">
+                  <img src={productImage(p)} alt={p.name} loading="lazy"/>
+                  <div className="mb-pcard-tags">
+                    {p.brand && p.brand.trim() ? <span>{p.brand}</span> : <i/>}
+                    {sold ? <span>Sold out</span> : p.conditionGrade && <span className="light">{p.conditionGrade}</span>}
+                  </div>
+                </div>
+                <div className="mb-pcard-body">
+                  <h3>{p.name}</h3>
+                  <p>{blurb}</p>
+                  <div className="mb-pcard-foot">
+                    <span className="mb-pcard-price">{formatPrice(p.price)}</span>
+                    <span className="mb-pcard-go" aria-hidden="true">{isMe ? <EditIcon/> : <BagIcon/>}</span>
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
         </div>
       ))}
 
@@ -247,11 +263,6 @@ export default function Profile({match, history}) {
               <div className="mb-muted" style={{fontSize: 13}}>Signed in account</div>
             </div>
             <div style={{display: 'flex', gap: 10, alignItems: 'center'}}>
-              {account && (account.stripe_seller
-                ? <span className="mb-tag green">Stripe connected</span>
-                : <a href={'https://connect.stripe.com/oauth/authorize?response_type=code&client_id=' + config.stripe_connect_test_client_id + '&scope=read_write'}>
-                    <img src={stripeButton} alt="Connect with Stripe"/>
-                  </a>)}
               <DeleteUser userId={profile._id}/>
             </div>
           </div>

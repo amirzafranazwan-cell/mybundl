@@ -7,10 +7,7 @@ const config = {
     process.env.MONGO_HOST ||
     'mongodb://' + (process.env.IP || 'localhost') + ':' +
     (process.env.MONGO_PORT || '27017') +
-    '/mybundl',
-  stripe_connect_test_client_id: process.env.STRIPE_CONNECT_CLIENT_ID || 'YOUR_stripe_connect_test_client',
-  stripe_test_secret_key: process.env.STRIPE_SECRET_KEY || 'YOUR_stripe_test_secret_key',
-  stripe_test_api_key: process.env.STRIPE_PUBLISHABLE_KEY || 'YOUR_stripe_test_api_key'
+    '/mybundl'
 }
 
 export default config

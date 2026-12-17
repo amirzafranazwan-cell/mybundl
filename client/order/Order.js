@@ -1,183 +1,143 @@
-import React, {useState, useEffect}  from 'react'
-import Card from '@material-ui/core/Card'
-import CardContent from '@material-ui/core/CardContent'
-import CardMedia from '@material-ui/core/CardMedia'
-import Typography from '@material-ui/core/Typography'
-import Grid from '@material-ui/core/Grid'
-import Divider from '@material-ui/core/Divider'
-import {makeStyles} from '@material-ui/core/styles'
-import {read} from './api-order.js'
+import React, {useState, useEffect} from 'react'
 import {Link} from 'react-router-dom'
+import CheckIcon from '@material-ui/icons/CheckCircleOutline'
+import ClockIcon from '@material-ui/icons/AccessTime'
+import ErrorIcon from '@material-ui/icons/ErrorOutline'
+import TruckIcon from '@material-ui/icons/LocalShippingOutlined'
+import auth from './../auth/auth-helper'
+import {read} from './api-order.js'
+import {formatPrice, productImage} from './../core/ui'
+import {courierUrl} from './../../config/shipping'
 
-const useStyles = makeStyles(theme => ({
-  card: {
-    textAlign: 'center',
-    paddingTop: theme.spacing(1),
-    paddingBottom: theme.spacing(2),
-    flexGrow: 1,
-    margin: 30,
-  },
-  cart: {
-    textAlign: 'left',
-    width: '100%',
-    display: 'inline-flex'
-  },
-  details: {
-    display: 'inline-block',
-    width: "100%",
-    padding: "4px"
-  },
-  content: {
-    flex: '1 0 auto',
-    padding: '16px 8px 0px'
-  },
-  cover: {
-    width: 160,
-    height: 125,
-    margin: '8px'
-  },
-  info: {
-    color: '#0d0d0d',
-    fontSize: '0.95rem',
-    display: 'inline'
-  },
-  thanks:{
-    color: '#6f6c65',
-    fontSize: '0.9rem',
-    fontStyle: 'italic'
-  },
-  innerCardItems: {
-    textAlign: 'left',
-    margin: '24px 10px 24px 24px',
-    padding: '24px 20px 40px 20px',
-    backgroundColor: '#80808017'
-  },
-  innerCard: {
-    textAlign: 'left',
-    margin: '24px 24px 24px 10px',
-    padding: '30px 45px 40px 45px',
-    backgroundColor: '#80808017'
-  },
-  title: {
-    marginTop: theme.spacing(2),
-    marginBottom: theme.spacing(1),
-    color: theme.palette.protectedTitle,
-    fontSize: '1.2em'
-  },
-  subheading: {
-    marginTop: theme.spacing(1),
-    color: theme.palette.openTitle
-  },
-  productTitle: {
-    fontSize: '1.15em',
-    marginBottom: '5px'
-  },
-  itemTotal: {
-    float: 'right',
-    marginRight: '40px',
-    fontSize: '1.5em',
-    color: '#0d0d0d'
-  },
-  itemShop: {
-    display: 'block',
-    fontSize: '1em',
-    color: '#6f6c65'
-  },
-  checkout: {
-    float: 'right',
-    margin: '24px'
-  },
-  total: {
-    fontSize: '1.2em',
-    color: '#0d0d0d',
-    marginRight: '16px',
-    fontWeight: '600',
-    verticalAlign: 'bottom'
+const dateText = (d) => d ? new Date(d).toLocaleDateString('en-MY', {day: 'numeric', month: 'short', year: 'numeric'}) : ''
+
+function PaymentBanner({order, onRecheck, checking}) {
+  const status = (order.payment && order.payment.status) || 'paid'
+  if (status === 'paid') {
+    return (
+      <div className="od-banner paid">
+        <CheckIcon/>
+        <div>
+          <b>Payment received</b>
+          <span>{order.payment && order.payment.paid_at ? 'Paid on ' + dateText(order.payment.paid_at) : 'Paid'}
+            {order.payment && order.payment.ref_no ? ' · Ref ' + order.payment.ref_no : ''}. The seller will post your items soon.</span>
+        </div>
+      </div>
+    )
   }
-}))
+  const failed = status === 'failed'
+  return (
+    <div className={'od-banner ' + (failed ? 'failed' : 'pending')}>
+      {failed ? <ErrorIcon/> : <ClockIcon/>}
+      <div>
+        <b>{failed ? "Payment didn't go through" : 'Waiting for payment'}</b>
+        <span>{failed ? 'No money was taken. You can try again (the link works for 1 day).'
+          : 'Finished paying? It can take a moment to show here.'}</span>
+      </div>
+      <div className="od-banner-actions">
+        {order.payment && order.payment.url && <a className="mb-btn" href={order.payment.url}>{failed ? 'Try again' : 'Pay now'}</a>}
+        <button type="button" className="mb-btn ghost" onClick={onRecheck} disabled={checking}>{checking ? 'Checking…' : 'Check again'}</button>
+      </div>
+    </div>
+  )
+}
 
 export default function Order({match}) {
-  const classes = useStyles()
-  const [order, setOrder] = useState({products:[], delivery_address:{}})
+  const [order, setOrder] = useState(null)
+  const [error, setError] = useState('')
+  const [checking, setChecking] = useState(false)
+
+  const load = (signal) => {
+    const jwt = auth.isAuthenticated()
+    return read({orderId: match.params.orderId}, {t: jwt.token}, signal).then(data => {
+      if (data.aborted) return
+      if (data.error) setError(data.error)
+      else setOrder(data)
+    })
+  }
 
   useEffect(() => {
     const abortController = new AbortController()
-    const signal = abortController.signal
-    read({
-      orderId: match.params.orderId
-    }).then((data) => {
-      if (data.error) {
-        console.log(data.error)
-      } else {
-        setOrder(data)
-      }
-    })
-    return function cleanup(){
-      abortController.abort()
-    }
-  }, [])
+    load(abortController.signal)
+    return () => abortController.abort()
+  }, [match.params.orderId])
 
-  const getTotal = () => {
-    return order.products.reduce((a, b) => {
-       const quantity = b.status == "Cancelled" ? 0 : b.quantity
-        return a + (quantity*b.product.price)
-    }, 0)
+  const recheck = () => {
+    setChecking(true)
+    load().then(() => setChecking(false))
   }
 
-    return (
-      <Card className={classes.card}>
-        <Typography type="headline" component="h2" className={classes.title}>
-            Order Details
-        </Typography>
-        <Typography type="subheading" component="h2" className={classes.subheading}>
-            Order Code: <strong>{order._id}</strong> <br/> Placed on {(new Date(order.created)).toDateString()}
-        </Typography><br/>
-        <Grid container spacing={4}>
-            <Grid item xs={7} sm={7}>
-                <Card className={classes.innerCardItems}>
-                  {order.products.map((item, i) => {
-                    return  <span key={i}>
-                      <Card className={classes.cart} >
-                        <CardMedia
-                          className={classes.cover}
-                          image={'/api/product/image/'+item.product._id}
-                          title={item.product.name}
-                        />
-                        <div className={classes.details}>
-                          <CardContent className={classes.content}>
-                            <Link to={'/product/'+item.product._id}><Typography type="title" component="h3" className={classes.productTitle} color="primary">{item.product.name}</Typography></Link>
-                            <Typography type="subheading" component="h3" className={classes.itemShop} color="primary">$ {item.product.price} x {item.quantity}</Typography>
-                            <span className={classes.itemTotal}>${item.product.price * item.quantity}</span>
-                            <span className={classes.itemShop}>Seller: {item.seller && item.seller.name}</span>
-                            <Typography type="subheading" component="h3" color={item.status == "Cancelled" ? "error":"secondary"}>Status: {item.status}</Typography>
-                          </CardContent>
-                        </div>
-                      </Card>
-                      <Divider/>
-                    </span>})
-                  }
-                  <div className={classes.checkout}>
-                    <span className={classes.total}>Total: ${getTotal()}</span>
+  if (error) {
+    return <div className="mb-container mb-page"><h1 className="mb-page-title">Order</h1><p className="ck-error">{error}</p></div>
+  }
+  if (!order) {
+    return <div className="mb-container mb-page"><h1 className="mb-page-title">Order</h1><p className="ck-sub">Loading…</p></div>
+  }
+
+  // older orders (before ToyyibPay) have no stored totals
+  const subtotal = order.subtotal != null ? order.subtotal
+    : order.products.reduce((s, i) => s + (i.price || (i.product && i.product.price) || 0) * i.quantity, 0)
+  const shipping = order.shipping || {}
+  const total = order.total != null ? order.total : subtotal
+  const a = order.delivery_address || {}
+
+  return (
+    <div className="mb-container mb-page">
+      <h1 className="mb-page-title">Order</h1>
+      <p className="ck-sub">#{String(order._id).slice(-8).toUpperCase()} · placed {dateText(order.created)}</p>
+
+      <PaymentBanner order={order} onRecheck={recheck} checking={checking}/>
+
+      <div className="ck">
+        <div className="ck-main">
+          <section className="ck-box">
+            <h2>Items</h2>
+            {order.products.map(item => {
+              const p = item.product || {}
+              const price = item.price || p.price || 0
+              const url = courierUrl(item.courier)
+              return (
+                <div className="ck-item od-item" key={item._id}>
+                  {p._id ? <Link to={'/product/' + p._id} className="ck-thumb"><img src={productImage(p)} alt={p.name}/></Link> : <span className="ck-thumb"/>}
+                  <div className="ck-item-info">
+                    {p._id ? <Link to={'/product/' + p._id} className="ck-item-name">{p.name}</Link> : <span className="ck-item-name">Item removed</span>}
+                    <span className="ck-muted">{formatPrice(price)} × {item.quantity} · Seller: {(item.seller && item.seller.name) || '—'}</span>
+                    <span className={'od-status s-' + String(item.status).toLowerCase().replace(/\s+/g, '-')}>{item.status}</span>
+                    {item.tracking_number && (
+                      <span className="od-track"><TruckIcon/> {item.courier} · <b>{item.tracking_number}</b>
+                        {url && <> · <a href={url} target="_blank" rel="noopener noreferrer">Track parcel</a></>}</span>
+                    )}
+                    {item.refund === 'due' && <span className="od-refund">Refund of {formatPrice(price * item.quantity)} is being arranged.</span>}
+                    {item.refund === 'done' && <span className="od-refund">Refunded.</span>}
                   </div>
-                </Card>
-            </Grid>
-            <Grid item xs={5} sm={5}>
-              <Card className={classes.innerCard}>
-                <Typography type="subheading" component="h2" className={classes.productTitle} color="primary">
-                 Deliver to:
-                </Typography>
-                <Typography type="subheading" component="h3" className={classes.info} color="primary"><strong>{order.customer_name}</strong></Typography><br/>
-                <Typography type="subheading" component="h3" className={classes.info} color="primary">{order.customer_email}</Typography><br/>
-                <br/>
-                <Divider/>
-                <br/>
-                <Typography type="subheading" component="h3" className={classes.itemShop} color="primary">{order.delivery_address.street}</Typography>
-                <Typography type="subheading" component="h3" className={classes.itemShop} color="primary">{order.delivery_address.city}, {order.delivery_address.state} {order.delivery_address.zipcode}</Typography>
-                <Typography type="subheading" component="h3" className={classes.itemShop} color="primary">{order.delivery_address.country}</Typography><br/>
-                <Typography type="subheading" component="h3" className={classes.thanks} color="primary">Thank you for shopping with us! <br/>You can track the status of your purchased items on this page.</Typography>
-              </Card>
-            </Grid>
-        </Grid>
-      </Card>
-    )
+                  <b className="ck-item-price">{formatPrice(price * item.quantity)}</b>
+                </div>
+              )
+            })}
+          </section>
+        </div>
+
+        <aside className="ck-summary-col">
+          <section className="ck-box">
+            <h2>Summary</h2>
+            <div className="ck-row"><span>Items</span><span>{formatPrice(subtotal)}</span></div>
+            {shipping.fee != null && (
+              <div className="ck-row"><span>Shipping{shipping.sellers > 1 ? ' (' + shipping.sellers + ' parcels)' : ''}</span><span>{formatPrice(shipping.fee)}</span></div>
+            )}
+            <div className="ck-row ck-total"><span>Total</span><span>{formatPrice(total)}</span></div>
+          </section>
+          <section className="ck-box">
+            <h2>Deliver to</h2>
+            <p className="od-address">
+              <b>{order.customer_name}</b><br/>
+              {order.customer_phone && <>{order.customer_phone}<br/></>}
+              {a.street}<br/>
+              {a.zipcode} {a.city}<br/>
+              {a.state}{a.country ? ', ' + a.country : ''}
+            </p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  )
 }
