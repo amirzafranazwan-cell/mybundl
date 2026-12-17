@@ -8,6 +8,9 @@ const router = express.Router()
 router.route('/api/feed')
   .get(socialCtrl.feed)
 
+router.route('/api/marketplace')
+  .get(socialCtrl.marketplace)
+
 router.route('/api/sellers')
   .get(socialCtrl.listSellers)
 
@@ -16,6 +19,9 @@ router.route('/api/sellers/:userId/products')
 
 router.route('/api/profile/:userId')
   .get(socialCtrl.publicProfile)
+
+router.route('/api/profile/:userId/reviews')
+  .get(socialCtrl.reviews)
 
 router.route('/api/profile/:userId/banner')
   .get(socialCtrl.banner)

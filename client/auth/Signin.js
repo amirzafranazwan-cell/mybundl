@@ -8,7 +8,7 @@ import Typography from '@material-ui/core/Typography'
 import Icon from '@material-ui/core/Icon'
 import { makeStyles } from '@material-ui/core/styles'
 import auth from './../auth/auth-helper'
-import {Redirect} from 'react-router-dom'
+import {Redirect, Link} from 'react-router-dom'
 import {signin} from './api-auth.js'
 
 const useStyles = makeStyles(theme => ({
@@ -95,6 +95,9 @@ export default function Signin(props) {
         <CardActions>
         <Button color="primary" variant="contained" onClick={clickSubmit} className={classes.submit}>Submit</Button>
         </CardActions>
+        <p style={{textAlign: 'center', margin: '0 0 20px', fontSize: 14, color: '#6f6c65'}}>
+          New to MyBundl? <Link to="/signup" style={{color: '#0d0d0d', fontWeight: 700, textDecoration: 'underline'}}>Create an account</Link>
+        </p>
       </Card>
     )
 }

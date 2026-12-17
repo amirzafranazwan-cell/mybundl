@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import crypto from 'crypto'
+import {passwordError} from './../../config/password-policy'
 const UserSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -58,8 +59,10 @@ UserSchema
   })
 
 UserSchema.path('hashed_password').validate(function(v) {
-  if (this._password && this._password.length < 6) {
-    this.invalidate('password', 'Password must be at least 6 characters.')
+  // same rules as the sign-up page (config/password-policy.js)
+  if (this._password !== undefined) {
+    const problem = passwordError(this._password)
+    if (problem) this.invalidate('password', problem)
   }
   if (this.isNew && !this._password) {
     this.invalidate('password', 'Password is required')

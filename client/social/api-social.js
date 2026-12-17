@@ -17,6 +17,11 @@ const feed = (params, signal) => {
   return getJSON('/api/feed' + (query ? '?' + query : ''), signal)
 }
 
+const marketplace = (params, signal) => {
+  const query = queryString.stringify(params || {})
+  return getJSON('/api/marketplace' + (query ? '?' + query : ''), signal)
+}
+
 const listSellers = (signal) => getJSON('/api/sellers', signal)
 
 const productsBySeller = (params, signal) =>
@@ -24,6 +29,9 @@ const productsBySeller = (params, signal) =>
 
 const readProfile = (params, signal) =>
   getJSON('/api/profile/' + params.userId, signal)
+
+const readReviews = (params, signal) =>
+  getJSON('/api/profile/' + params.userId + '/reviews', signal)
 
 const toggleFollow = async (params, credentials) => {
   try {
@@ -79,9 +87,11 @@ const uploadBanner = async (params, credentials, banner) => {
 
 export {
   feed,
+  marketplace,
   listSellers,
   productsBySeller,
   readProfile,
+  readReviews,
   toggleFollow,
   rate,
   uploadBanner

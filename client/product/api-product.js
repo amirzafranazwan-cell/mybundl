@@ -119,8 +119,23 @@ const list = async (params, signal) => {
   }
 }
 
+// Create (params.userId) or update (params.productId) a listing with photos,
+// reporting upload progress (0-100) through onProgress.
+const saveListing = (params, credentials, formData, onProgress) => new Promise((resolve) => {
+  const xhr = new XMLHttpRequest()
+  const url = params.productId ? '/api/product/' + params.productId : '/api/products/by/' + params.userId
+  xhr.open(params.productId ? 'PUT' : 'POST', url)
+  xhr.setRequestHeader('Accept', 'application/json')
+  xhr.setRequestHeader('Authorization', 'Bearer ' + credentials.t)
+  xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded / e.total * 100)) }
+  xhr.onload = () => { try { resolve(JSON.parse(xhr.responseText)) } catch (e) { resolve({error: 'Unexpected server reply'}) } }
+  xhr.onerror = () => resolve({error: 'Network error. Check your connection and try again.'})
+  xhr.send(formData)
+})
+
 export {
   create,
+  saveListing,
   read,
   update,
   remove,

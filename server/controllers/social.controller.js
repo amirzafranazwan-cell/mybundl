@@ -1,5 +1,7 @@
 import User from '../models/user.model'
 import Product from '../models/product.model'
+import Auction from '../models/auction.model'
+import {CATEGORIES} from './../../config/catalog'
 import errorHandler from './../helpers/dbErrorHandler'
 import formidable from 'formidable'
 import fs from 'fs'
@@ -95,6 +97,25 @@ const rate = async (req, res) => {
   }
 }
 
+// A seller's ratings with the rater's name and the date (newest first).
+// Read-only: uses the ratings already stored on the user; the date comes from
+// each rating's id, which records when it was given.
+const reviews = async (req, res) => {
+  try {
+    const user = await User.findById(req.profile._id).select('ratings')
+      .populate('ratings.by', '_id name').exec()
+    const list = (user.ratings || []).map(r => ({
+      _id: r._id,
+      value: r.value,
+      date: r._id && r._id.getTimestamp ? r._id.getTimestamp() : null,
+      by: r.by && r.by._id ? {_id: r.by._id, name: r.by.name} : null
+    })).reverse()
+    res.json(list)
+  } catch (err) {
+    return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+  }
+}
+
 const populateSeller = {path: 'owner', select: '_id name'}
 
 // All clothes from every seller, newest first (home page)
@@ -119,6 +140,48 @@ const productsBySeller = async (req, res) => {
     let products = await Product.find({owner: req.profile._id})
       .sort('-created').select('-image').populate(populateSeller).exec()
     res.json(products)
+  } catch (err) {
+    return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+  }
+}
+
+// Marketplace: every available listing from every seller, with search + category filter.
+//   GET /api/marketplace?q=nike jacket&category=Jackets
+// Each search word must appear in the name, brand, category or description.
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const marketplace = async (req, res) => {
+  try {
+    const words = String(req.query.q || '').trim().split(/\s+/).filter(Boolean).slice(0, 8)
+    const category = CATEGORIES.indexOf(req.query.category) !== -1 ? req.query.category : null
+    const productText = words.map(w => {
+      const re = new RegExp(escapeRe(w), 'i')
+      return {$or: [{name: re}, {brand: re}, {category: re}, {description: re}]}
+    })
+    const base = {quantity: {$gt: 0}}
+    if (productText.length) base.$and = productText
+
+    // counts per category for the filter chips (respecting the search words)
+    const counted = await Product.aggregate([{$match: base}, {$group: {_id: '$category', n: {$sum: 1}}}])
+    const counts = {}
+    counted.forEach(c => { counts[c._id || 'Uncategorised'] = c.n })
+
+    const query = Object.assign({}, base)
+    if (category) query.category = category
+    const products = await Product.find(query).sort('-created').limit(200)
+      .select('-image').populate(populateSeller).exec()
+
+    // live auctions only show under "All Categories" (auctions have no category)
+    let auctions = []
+    if (!category) {
+      const aq = {bidEnd: {$gt: new Date()}}
+      if (words.length) aq.$and = words.map(w => {
+        const re = new RegExp(escapeRe(w), 'i')
+        return {$or: [{itemName: re}, {description: re}]}
+      })
+      auctions = await Auction.find(aq).sort('bidEnd').limit(60).select('-image')
+        .populate('seller', '_id name').exec()
+    }
+    res.json({total: products.length + auctions.length, products, auctions, counts})
   } catch (err) {
     return res.status(400).json({error: errorHandler.getErrorMessage(err)})
   }
@@ -150,7 +213,9 @@ const listSellers = async (req, res) => {
 }
 
 export default {
+  marketplace,
   publicProfile,
+  reviews,
   banner,
   uploadBanner,
   toggleFollow,

@@ -13,9 +13,19 @@ const ProductSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  // one of config/catalog.js CATEGORIES (checked in the controller on save)
   category: {
     type: String
   },
+  condition: {type: String, enum: ['used', 'new']},
+  conditionGrade: {type: String, enum: ['Like New', 'Excellent', 'Good', 'Fair']},
+  noDefects: {type: Boolean, default: false},
+  // clothing measurements in inches: width = pit-to-pit (tops) or waist (bottoms)
+  measure: {
+    width: Number,
+    length: Number
+  },
+  shoeSize: {type: String, trim: true},
   // optional brand label (Nike, Uniqlo, Zara...); branded items show in Fresh drops
   brand: {
     type: String,
