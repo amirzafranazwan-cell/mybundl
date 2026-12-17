@@ -21,6 +21,8 @@ import crewStreet from './../assets/images/crew-street.jpg'
 
 const Arrow = ({size}) => <ArrowIcon style={{fontSize: size || 16}}/>
 const WORD = 'MYBUNDL'
+// how many products "Best of MyBundl" shows before the Discover button
+const HOME_LIMIT = 12
 
 // Scroll animations for the front page. Every element with data-rv gets
 // data-rv-in while it is on screen and loses it once fully off screen,
@@ -100,7 +102,7 @@ function CrewQuote() {
 
 function Item({to, image, name, price, by, brand, flag, flagLight, out, i}) {
   return (
-    <Link to={to} className={'mbx-item' + (out ? ' out' : '')} data-rv="up" style={delay(i || 0)}>
+    <Link to={to} className={'mbx-item' + (out ? ' out' : '')} data-rv="up" style={delay(i || 0, 4)}>
       <div className="mbx-item-media">
         {image && <img src={image} alt={name} loading="lazy"/>}
         {flag && <span className={'flag' + (flagLight ? ' light' : '')}>{flag}</span>}
@@ -183,6 +185,9 @@ export default function Home({location, history}) {
   }
 
   const sellLink = user ? '/sell' : '/signup'
+  // Discover opens the marketplace, keeping any search or category picked here
+  const discoverQs = queryString.stringify({q: search || undefined, category: category !== 'All' ? category : undefined})
+  const discoverLink = '/marketplace' + (discoverQs ? '?' + discoverQs : '')
   const filtering = !!search || category !== 'All'
   const year = new Date().getFullYear()
 
@@ -317,14 +322,22 @@ export default function Home({location, history}) {
                 : <Link to={sellLink} className="mbx-btn solid">Start selling <Arrow/></Link>}
             </div>
           ) : (
-            <div className="mbx-grid">
-              {shown.map((p, i) => {
-                const seller = sellerOf(p)
-                const out = !(p.quantity > 0)
-                return <Item key={p._id} i={i} to={'/product/' + p._id} image={productImage(p)} name={p.name}
-                  price={formatPrice(p.price)} by={seller && seller.name} brand={p.brand} flag={out ? 'Sold out' : null} out={out}/>
-              })}
-            </div>
+            <>
+              <div className="mbx-grid">
+                {shown.slice(0, HOME_LIMIT).map((p, i) => {
+                  const seller = sellerOf(p)
+                  const out = !(p.quantity > 0)
+                  return <Item key={p._id} i={i} to={'/product/' + p._id} image={productImage(p)} name={p.name}
+                    price={formatPrice(p.price)} by={seller && seller.name} brand={p.brand} flag={out ? 'Sold out' : null} out={out}/>
+                })}
+              </div>
+              {loaded && (
+                <div className="mbz-discover" data-rv="up">
+                  <Link to={discoverLink} className="mbx-btn solid">Discover more <Arrow size={14}/></Link>
+                  {shown.length > HOME_LIMIT && <small>Showing {HOME_LIMIT} of {shown.length} items</small>}
+                </div>
+              )}
+            </>
           )}
 
           {/* ---------- free items ---------- */}

@@ -811,6 +811,9 @@ body{background:var(--bg)}
 .mbz-trust-wrap .mbx-trust{border-bottom:0}
 .mbz-shop{background:#f4f3f0;padding:12px 0 40px}
 .mbz-title{margin:0;font:500 28px "Jost","Archivo",sans-serif;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:baseline;gap:14px}
+.mbz-discover{display:flex;flex-direction:column;align-items:center;gap:12px;margin:48px 0 8px}
+.mbz-discover .mbx-btn{min-width:220px;justify-content:center}
+.mbz-discover small{font:500 11px "Archivo",var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#8a877f}
 .mbz-title small{font:500 12px "Archivo",var(--sans);letter-spacing:.12em;color:#8a877f}
 .mbz-shop .mbx-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}
 .mbz-shop .mbx-item-media{aspect-ratio:4/5;background:#e2e0da}
