@@ -16,8 +16,8 @@ import {donationImage} from './../donation/Donations'
 import auth from './../auth/auth-helper'
 import {formatPrice, productImage, sellerOf} from './ui'
 import heroModel from './../assets/images/hero-model.png'
-import streetModel from './../assets/images/street-model.png'
-import crewStreet from './../assets/images/crew-street.png'
+import streetModel from './../assets/images/street-model.jpg'
+import crewStreet from './../assets/images/crew-street.jpg'
 
 const Arrow = ({size}) => <ArrowIcon style={{fontSize: size || 16}}/>
 const WORD = 'MYBUNDL'
