@@ -227,6 +227,35 @@ img{display:block;max-width:100%}
 .mb-form-card{max-width:620px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:32px}
 .mb-banner-pick{height:140px;border-radius:16px;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:flex-end;padding:12px;margin-top:8px}
 
+/* sign up form */
+.mbs{max-width:520px}
+.mbs-field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.mbs-field label{font:700 11px "Archivo",var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.mbs-field input{height:48px;padding:0 14px;border:1px solid #bdbab3;background:#fff;font:400 15px "Archivo",var(--sans);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.mbs-field input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(13,13,13,.08)}
+.mbs-field.invalid input{border-color:var(--sale)}
+.mbs-field small{color:var(--sale);font-size:12.5px}
+.mbs-pass{position:relative}
+.mbs-pass input{padding-right:48px}
+.mbs-pass button{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:color .2s,transform .12s}
+.mbs-pass button:hover{color:var(--ink)}
+.mbs-pass button:active{transform:scale(.9)}
+.mbs-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:-6px 0 6px}
+.mbs-meter span{height:4px;background:#dcdad4;transition:background .3s}
+.mbs-meter span.on.s1{background:#b23a2a}
+.mbs-meter span.on.s2{background:#d18b2c}
+.mbs-meter span.on.s3,.mbs-meter span.on.s4{background:#2f7a43}
+.mbs-meter-text{font:600 11px "Archivo",var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.mbs-rules{list-style:none;margin:0 0 18px;padding:12px 14px;background:var(--tile);display:grid;gap:6px}
+.mbs-rules li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);transition:color .2s}
+.mbs-rules li svg{font-size:16px;flex-shrink:0;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.mbs-rules li.ok{color:#2f7a43}
+.mbs-rules li.ok svg{transform:scale(1.15)}
+.mbs-match{display:flex;align-items:center;gap:6px;margin:-8px 0 8px;font-size:13px;color:var(--sale)}
+.mbs-match.ok{color:#2f7a43}
+.mbs-match svg{font-size:16px}
+.mbs-error{background:#f6e3df;color:var(--sale);padding:10px 14px;margin:8px 0 0;font-size:14px}
+
 /* =========================================================
    FRONT PAGE (streetwear / minimalist, black & off-white)
    ========================================================= */

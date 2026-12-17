@@ -6,6 +6,7 @@ import {read, update} from './api-user.js'
 import {readProfile, uploadBanner} from './../social/api-social.js'
 import {bannerStyle, bannerClass} from './../core/ui'
 import {Redirect, Link} from 'react-router-dom'
+import {SPECIAL_CHARS} from './../../config/password-policy'
 
 export default function EditProfile({match}) {
   const userId = match.params.userId
@@ -103,7 +104,8 @@ export default function EditProfile({match}) {
           placeholder="e.g. Vintage tees & baggy jeans. Meet-up at UTHM Parit Raja."
           value={values.about} onChange={handleChange('about')} margin="normal" variant="outlined"/>
         <TextField id="email" type="email" label="Email" fullWidth value={values.email} onChange={handleChange('email')} margin="normal" variant="outlined"/>
-        <TextField id="password" type="password" label="New password (leave blank to keep)" fullWidth value={values.password} onChange={handleChange('password')} margin="normal" variant="outlined"/>
+        <TextField id="password" type="password" label="New password (leave blank to keep)" fullWidth value={values.password} onChange={handleChange('password')} margin="normal" variant="outlined"
+          helperText={'At least 8 characters with uppercase, lowercase, a number and one of ' + SPECIAL_CHARS.split('').join(' ')}/>
 
         {values.error && <p style={{color: 'var(--sale)', marginTop: 16}}>{values.error}</p>}
 
