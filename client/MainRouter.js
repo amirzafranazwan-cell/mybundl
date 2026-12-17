@@ -1,5 +1,5 @@
 import React from 'react'
-import {Route, Switch} from 'react-router-dom'
+import {Route, Switch, Redirect} from 'react-router-dom'
 import Home from './core/Home'
 import Users from './user/Users'
 import Signup from './user/Signup'
@@ -14,7 +14,7 @@ import ErrorBoundary from './core/ErrorBoundary'
 import Donations from './donation/Donations'
 import NewDonation from './donation/NewDonation'
 import Donation from './donation/Donation'
-import Shops from './shop/Shops'
+import Marketplace from './product/Marketplace'
 import NewProduct from './product/NewProduct'
 import EditProduct from './product/EditProduct'
 import Product from './product/Product'
@@ -45,7 +45,8 @@ const MainRouter = () => {
         <PrivateRoute path="/sell" component={NewProduct}/>
         <PrivateRoute path="/product/edit/:productId" component={EditProduct}/>
         <Route path="/product/:productId" component={Product}/>
-        <Route path="/shops/all" component={Shops}/>
+        <Route path="/marketplace" component={Marketplace}/>
+        <Route path="/shops/all" render={() => <Redirect to="/marketplace"/>}/>
 
         <Route path="/order/:orderId" component={Order}/>
         <PrivateRoute path="/seller/orders" component={SellerOrders}/>

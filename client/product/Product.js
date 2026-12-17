@@ -17,6 +17,10 @@ import {feed, readProfile, readReviews} from './../social/api-social.js'
 import cart from './../cart/cart-helper'
 import auth from './../auth/auth-helper'
 import {Avatar, Stars, formatPrice, productImage, sellerOf} from './../core/ui'
+import {sizeText} from './../../config/catalog'
+import StraightenIcon from '@material-ui/icons/Straighten'
+import VerifiedIcon from '@material-ui/icons/VerifiedUserOutlined'
+import ReportIcon from '@material-ui/icons/ReportProblemOutlined'
 
 const daysAgo = (date) => {
   const d = Math.floor((Date.now() - new Date(date)) / 86400000)
@@ -56,11 +60,12 @@ export default function Product({match}) {
   const [added, setAdded] = useState(false)
   const [reviewIndex, setReviewIndex] = useState(0)
   const [me, setMe] = useState(null)
+  const [shown, setShown] = useState(0)
 
   useEffect(() => {
     setMe(auth.isAuthenticated() ? auth.isAuthenticated().user : null)
     setProduct(null); setError(''); setSeller(null); setReviews([]); setRelated([])
-    setAdded(false); setReviewIndex(0)
+    setAdded(false); setReviewIndex(0); setShown(0)
     if (typeof window !== 'undefined') window.scrollTo(0, 0)
     const abortController = new AbortController()
     const signal = abortController.signal
@@ -103,6 +108,14 @@ export default function Product({match}) {
   const isMine = !!(me && owner && owner._id === me._id)
   const soldOut = !(product.quantity > 0)
   const img = productImage(product)
+  // all photos in order: front (main), back, sizing, defects, additional
+  const KIND_LABEL = {back: 'Back', sizing: 'Sizing', defect: 'Defect', extra: 'Detail'}
+  const extras = (product.photos || []).slice().sort((a, b) =>
+    ['back', 'sizing', 'defect', 'extra'].indexOf(a.kind) - ['back', 'sizing', 'defect', 'extra'].indexOf(b.kind) || a.order - b.order)
+  const gallery = [{key: 'front', src: img, label: 'Front'}].concat(extras.map(p => ({
+    key: p._id, src: '/api/product/photo/' + p._id, label: KIND_LABEL[p.kind] || 'Photo'
+  })))
+  const defectCount = extras.filter(p => p.kind === 'defect').length
 
   const addToCart = () => {
     cart.addItem(product, () => {
@@ -132,9 +145,23 @@ export default function Product({match}) {
         <div className="mbp-main">
           {/* ---------- left: photo ---------- */}
           <div className="mbp-gallery">
-            <div className="mbp-progress"><span className="on"/></div>
-            <FitPhoto src={img} alt={product.name} className="main"/>
+            <div className="mbp-progress">{gallery.map((g, i) => <span key={g.key} className={i === shown ? 'on' : ''}/>)}</div>
+            <FitPhoto key={gallery[shown] ? gallery[shown].key : 'main'} src={gallery[shown] ? gallery[shown].src : img} alt={product.name + ' - ' + (gallery[shown] ? gallery[shown].label : 'photo')} className="main"/>
+            {gallery[shown] && <span className="mbp-photo-label">{gallery[shown].label}</span>}
             {soldOut && <span className="mbp-sold">Sold out</span>}
+            {gallery.length > 1 && (
+              <>
+                <button type="button" className="mbp-arrow left in" aria-label="Previous photo" onClick={() => setShown((shown - 1 + gallery.length) % gallery.length)}><ChevronLeftIcon/></button>
+                <button type="button" className="mbp-arrow right in" aria-label="Next photo" onClick={() => setShown((shown + 1) % gallery.length)}><ChevronRightIcon/></button>
+                <div className="mbp-thumbs">
+                  {gallery.map((g, i) => (
+                    <button type="button" key={g.key} className={i === shown ? 'on' : ''} onClick={() => setShown(i)} aria-label={'Show ' + g.label}>
+                      <img src={g.src} alt=""/><span>{g.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           {/* ---------- right: details ---------- */}
@@ -176,6 +203,9 @@ export default function Product({match}) {
               <div className="mbp-facts">
                 <div><span className="ic"><CategoryIcon/></span><small>Category</small><b>{product.category || '–'}</b></div>
                 <div><span className="ic"><LoyaltyIcon/></span><small>Brand</small><b>{product.brand || 'No brand'}</b></div>
+                {sizeText(product) && <div><span className="ic"><StraightenIcon/></span><small>Size</small><b>{sizeText(product)}</b></div>}
+                {product.condition && <div><span className="ic"><VerifiedIcon/></span><small>Condition</small><b>{product.condition === 'new' ? 'Brand new' : 'Pre-loved · ' + (product.conditionGrade || 'Used')}</b></div>}
+                {product.condition === 'used' && <div><span className="ic"><ReportIcon/></span><small>Defects</small><b>{product.noDefects ? 'No visible defects' : defectCount + ' shown in photos'}</b></div>}
                 <div><span className="ic"><LayersIcon/></span><small>Quantity</small><b>{soldOut ? 'Sold out' : product.quantity + ' available'}</b></div>
                 <div><span className="ic"><EventIcon/></span><small>Listed on</small><b>{niceDate(product.created)}</b></div>
               </div>

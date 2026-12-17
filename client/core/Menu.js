@@ -73,7 +73,7 @@ const Menu = withRouter(({history, location}) => {
         <div className="mbx-wrap mbh-row">
           <nav className="mbh-nav">
             <NavLink to="/" exact current={path}>Home</NavLink>
-            <NavLink to="/shops/all" current={path}>Shops</NavLink>
+            <NavLink to="/marketplace" current={path}>Marketplace</NavLink>
             <NavLink to="/auctions/all" current={path}>Auctions</NavLink>
             <NavLink to="/donations" exact current={path}>Free</NavLink>
           </nav>

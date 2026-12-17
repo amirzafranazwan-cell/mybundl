@@ -1,5 +1,7 @@
 import User from '../models/user.model'
 import Product from '../models/product.model'
+import Auction from '../models/auction.model'
+import {CATEGORIES} from './../../config/catalog'
 import errorHandler from './../helpers/dbErrorHandler'
 import formidable from 'formidable'
 import fs from 'fs'
@@ -143,6 +145,48 @@ const productsBySeller = async (req, res) => {
   }
 }
 
+// Marketplace: every available listing from every seller, with search + category filter.
+//   GET /api/marketplace?q=nike jacket&category=Jackets
+// Each search word must appear in the name, brand, category or description.
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const marketplace = async (req, res) => {
+  try {
+    const words = String(req.query.q || '').trim().split(/\s+/).filter(Boolean).slice(0, 8)
+    const category = CATEGORIES.indexOf(req.query.category) !== -1 ? req.query.category : null
+    const productText = words.map(w => {
+      const re = new RegExp(escapeRe(w), 'i')
+      return {$or: [{name: re}, {brand: re}, {category: re}, {description: re}]}
+    })
+    const base = {quantity: {$gt: 0}}
+    if (productText.length) base.$and = productText
+
+    // counts per category for the filter chips (respecting the search words)
+    const counted = await Product.aggregate([{$match: base}, {$group: {_id: '$category', n: {$sum: 1}}}])
+    const counts = {}
+    counted.forEach(c => { counts[c._id || 'Uncategorised'] = c.n })
+
+    const query = Object.assign({}, base)
+    if (category) query.category = category
+    const products = await Product.find(query).sort('-created').limit(200)
+      .select('-image').populate(populateSeller).exec()
+
+    // live auctions only show under "All Categories" (auctions have no category)
+    let auctions = []
+    if (!category) {
+      const aq = {bidEnd: {$gt: new Date()}}
+      if (words.length) aq.$and = words.map(w => {
+        const re = new RegExp(escapeRe(w), 'i')
+        return {$or: [{itemName: re}, {description: re}]}
+      })
+      auctions = await Auction.find(aq).sort('bidEnd').limit(60).select('-image')
+        .populate('seller', '_id name').exec()
+    }
+    res.json({total: products.length + auctions.length, products, auctions, counts})
+  } catch (err) {
+    return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+  }
+}
+
 // Users who currently have clothes posted (Shops page)
 const listSellers = async (req, res) => {
   try {
@@ -169,6 +213,7 @@ const listSellers = async (req, res) => {
 }
 
 export default {
+  marketplace,
   publicProfile,
   reviews,
   banner,
