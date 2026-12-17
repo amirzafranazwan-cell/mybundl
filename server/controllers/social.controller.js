@@ -95,6 +95,25 @@ const rate = async (req, res) => {
   }
 }
 
+// A seller's ratings with the rater's name and the date (newest first).
+// Read-only: uses the ratings already stored on the user; the date comes from
+// each rating's id, which records when it was given.
+const reviews = async (req, res) => {
+  try {
+    const user = await User.findById(req.profile._id).select('ratings')
+      .populate('ratings.by', '_id name').exec()
+    const list = (user.ratings || []).map(r => ({
+      _id: r._id,
+      value: r.value,
+      date: r._id && r._id.getTimestamp ? r._id.getTimestamp() : null,
+      by: r.by && r.by._id ? {_id: r.by._id, name: r.by.name} : null
+    })).reverse()
+    res.json(list)
+  } catch (err) {
+    return res.status(400).json({error: errorHandler.getErrorMessage(err)})
+  }
+}
+
 const populateSeller = {path: 'owner', select: '_id name'}
 
 // All clothes from every seller, newest first (home page)
@@ -151,6 +170,7 @@ const listSellers = async (req, res) => {
 
 export default {
   publicProfile,
+  reviews,
   banner,
   uploadBanner,
   toggleFollow,

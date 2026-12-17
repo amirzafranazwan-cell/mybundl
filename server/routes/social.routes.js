@@ -17,6 +17,9 @@ router.route('/api/sellers/:userId/products')
 router.route('/api/profile/:userId')
   .get(socialCtrl.publicProfile)
 
+router.route('/api/profile/:userId/reviews')
+  .get(socialCtrl.reviews)
+
 router.route('/api/profile/:userId/banner')
   .get(socialCtrl.banner)
   .put(authCtrl.requireSignin, authCtrl.hasAuthorization, socialCtrl.uploadBanner)

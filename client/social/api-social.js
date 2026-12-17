@@ -25,6 +25,9 @@ const productsBySeller = (params, signal) =>
 const readProfile = (params, signal) =>
   getJSON('/api/profile/' + params.userId, signal)
 
+const readReviews = (params, signal) =>
+  getJSON('/api/profile/' + params.userId + '/reviews', signal)
+
 const toggleFollow = async (params, credentials) => {
   try {
     let response = await fetch('/api/profile/' + params.userId + '/follow', {
@@ -82,6 +85,7 @@ export {
   listSellers,
   productsBySeller,
   readProfile,
+  readReviews,
   toggleFollow,
   rate,
   uploadBanner
