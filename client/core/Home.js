@@ -333,9 +333,7 @@ export default function Home({location, history}) {
               </div>
               {loaded && (
                 <div className="mbz-discover" data-rv="up">
-                  <Link to={discoverLink} className="mbx-btn solid">Discover more <Arrow size={14}/></Link>
-                  {shown.length > HOME_LIMIT && <small>Showing {HOME_LIMIT} of {shown.length} items</small>}
-                </div>
+                  <Link to={discoverLink} className="mbx-btn solid">Discover more <Arrow size={14}/></Link>                </div>
               )}
             </>
           )}
