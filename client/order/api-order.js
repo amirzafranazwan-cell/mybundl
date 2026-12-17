@@ -15,9 +15,9 @@ const create = async (params, credentials, order, token) => {
     }
 }
 
-const listByShop = async (params, credentials, signal) => {
+const listBySeller = async (params, credentials, signal) => {
   try {
-    let response = await fetch('/api/orders/shop/'+params.shopId, {
+    let response = await fetch('/api/orders/seller/'+params.userId, {
       method: 'GET',
       signal: signal,
       headers: {
@@ -33,7 +33,7 @@ const listByShop = async (params, credentials, signal) => {
 
 const update = async (params, credentials, product) => {
   try {
-    let response = await fetch('/api/order/status/' + params.shopId, {
+    let response = await fetch('/api/order/status/' + params.userId, {
       method: 'PUT',
       headers: {
         'Accept': 'application/json',
@@ -50,7 +50,7 @@ const update = async (params, credentials, product) => {
 
 const cancelProduct = async (params, credentials, product) => {
   try {
-    let response = await fetch('/api/order/'+params.shopId+'/cancel/'+params.productId, {
+    let response = await fetch('/api/order/cancel/'+params.productId, {
       method: 'PUT',
       headers: {
         'Accept': 'application/json',
@@ -67,7 +67,7 @@ const cancelProduct = async (params, credentials, product) => {
 
 const processCharge = async (params, credentials, product) => {
   try {
-    let response = await fetch('/api/order/'+params.orderId+'/charge/'+params.userId+'/'+params.shopId, {
+    let response = await fetch('/api/order/'+params.orderId+'/charge/'+params.userId, {
       method: 'PUT',
       headers: {
         'Accept': 'application/json',
@@ -124,7 +124,7 @@ const read = async (params, credentials, signal) => {
 
 export {
   create,
-  listByShop,
+  listBySeller,
   update,
   cancelProduct,
   processCharge,

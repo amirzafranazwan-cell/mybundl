@@ -94,11 +94,11 @@ export default function Suggestions (props) {
                 <div className={classes.details}>
                   <CardContent className={classes.content}>
                     <Link to={'/product/'+item._id}><Typography variant="h3" component="h3" className={classes.productTitle} color="primary">{item.name}</Typography></Link>
-                    <Link to={'/shops/'+item.shop._id}>
+                    {item.owner && item.owner._id && <Link to={'/user/'+item.owner._id}>
                       <Typography type="subheading" className={classes.subheading}>
-                        <Icon className={classes.icon}>shopping_basket</Icon> {item.shop.name}
+                        <Icon className={classes.icon}>person</Icon> {item.owner.name}
                       </Typography>
-                    </Link>
+                    </Link>}
                     <Typography component="p" className={classes.date}>
                         Added on {(new Date(item.created)).toDateString()}
                     </Typography>

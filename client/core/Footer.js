@@ -19,16 +19,17 @@ export default function Footer() {
           <div>
             <h4>Shop</h4>
             <Link to="/">New in</Link>
-            <Link to="/shops/all">All shops</Link>
+            <Link to="/shops/all">All sellers</Link>
             <Link to="/auctions/all">Live auctions</Link>
             <Link to="/donations">Free clothes</Link>
             <Link to="/cart">Cart</Link>
           </div>
           <div>
             <h4>Sell</h4>
-            <Link to="/seller/shops">Open your shop</Link>
+            <Link to="/sell">Post an item</Link>
             <Link to="/auction/new">Start an auction</Link>
             <Link to="/myauctions">My auctions</Link>
+            <Link to="/seller/orders">My sales</Link>
             <Link to="/donations/new">Give an item</Link>
           </div>
           <div>

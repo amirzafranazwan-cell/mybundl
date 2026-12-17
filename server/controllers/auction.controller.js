@@ -15,7 +15,7 @@ const create = (req, res) => {
       })
     }
     let auction = new Auction(fields)
-    auction.seller= req.profile
+    auction.seller = req.profile._id   // only the id: never send the user record back
     if(files.image){
       auction.image.data = fs.readFileSync(files.image.path)
       auction.image.contentType = files.image.type

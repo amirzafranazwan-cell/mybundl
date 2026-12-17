@@ -36,7 +36,7 @@ Last updated: 17 Dec 2026
   - Send an error back to the bidder when a bid is rejected (right now it fails silently).
 - [ ] **Stronger password hashing.** [server/models/user.model.js](server/models/user.model.js) uses `sha1`. Switch to `bcrypt`. Existing users' passwords should be upgraded the next time they sign in.
 - [ ] **Make sign-in tokens expire.** In [server/controllers/auth.controller.js](server/controllers/auth.controller.js), give `jwt.sign` an `expiresIn` (for example `7d`). Make the cookie `httpOnly` and `secure` in production.
-- [ ] **Limit uploads.** formidable accepts any file of any size. Allow only images (jpg, png, webp) up to about 5 MB, in every place that takes uploads: products, shops, auctions, banners and donations.
+- [ ] **Limit uploads.** formidable accepts any file of any size. Allow only images (jpg, png, webp) up to about 5 MB, in every place that takes uploads: products, auctions, banners and donations.
 - [ ] **Escape search text.** The search in `feed` and `product.list` puts the user's text straight into `$regex`. Escape special characters first.
 - [ ] **Rate-limit sign-in and sign-up**, for example with `express-rate-limit`, to slow down password guessing.
 - [ ] **Lock down CORS.** `cors()` currently allows every website. Allow only our own domain in production.
@@ -51,12 +51,12 @@ Last updated: 17 Dec 2026
 
   Decide as a team before building the rest of this section.
 - [ ] Make the currency the same everywhere. The new pages show **RM** (`CURRENCY` in [client/core/ui.js](client/core/ui.js)), while Cart, Checkout and Stripe use **USD** (`currency: "usd"` in [server/controllers/user.controller.js](server/controllers/user.controller.js)).
-- [ ] Preloved items are usually one of a kind. Default the quantity to **1**, and mark the item *Sold* once it's ordered.
+- [ ] Preloved items are usually one of a kind. ~~Default the quantity to **1**~~ (done in the new sell form). Still to do: mark the item *Sold* once it's ordered.
 - [ ] After a purchase, show the buyer and seller each other's contact or meet-up details (like the free items' pickup note).
 - [ ] Fix `AddToCart`: it lets people add items with quantity `0` (`quantity >= 0`).
 
 ### Selling
-- [ ] **Get rid of the "create a shop first" step.** Users think of the shop as their profile. Create one default shop automatically when someone turns on Seller mode, and let "Sell clothes" go straight to the *New product* form.
+- [x] **Removed shops.** A user's profile is their shop. Products, auctions and free items belong to the user directly, and every signed-in user can sell (no Seller switch). Post an item at `/sell`, edit it at `/product/edit/:id`, and see sales at `/seller/orders`.
 - [ ] Add **size** and **condition** to products, as donations already have. Clothes need these.
 - [ ] Replace the free-text **category** with a fixed list (Shirts, T-shirts, Pants, Jackets, Dresses, Shoes, Accessories). Today "shirt", "Shirt" and "shirts" all become separate categories.
 - [ ] Allow **multiple photos** per product (front, back, close-up).
@@ -75,7 +75,7 @@ Last updated: 17 Dec 2026
 ## Phase 3: Finish the UI
 
 - [ ] Redesign the **product page** in the new style (gallery, size, condition, seller card, "You might also like"). Use reference image 3 (Nextgen).
-- [ ] Redesign **Cart, Checkout, Orders, Sign in, Sign up, New/Edit product, My Shops, New/Edit auction and the Auction page** in the same style. They currently use the old Material-UI layouts with the new colors.
+- [ ] Redesign **Cart, Checkout, Orders, Sign in, Sign up, New/Edit auction and the Auction page** in the same style. They currently use the old Material-UI layouts with the new colors.
 - [ ] Replace the front-page hero and "Fresh drops" photos with real styled photos of clothes being worn. Right now they use the newest product photos.
 - [ ] Test on **phones** (most students will use the site there): Android Chrome and iPhone Safari, at 360 px and 390 px wide.
 - [ ] Loading states, plus friendly messages when the server or network fails.
@@ -107,6 +107,9 @@ Last updated: 17 Dec 2026
 
 | What | Files |
 |---|---|
+| How data fits together | **User** → Products, Auctions, Free items, Followers/Ratings. There are no shops: the profile page *is* the shop. |
+| Sell / edit an item (one shared form) | [client/product/ProductForm.js](client/product/ProductForm.js), [server/controllers/product.controller.js](server/controllers/product.controller.js) |
+| Orders for a seller's items | [client/order/SellerOrders.js](client/order/SellerOrders.js), [server/controllers/order.controller.js](server/controllers/order.controller.js) |
 | Shared styles and colors (one place for the whole look) | [client/core/GlobalStyles.js](client/core/GlobalStyles.js), [client/theme.js](client/theme.js) |
 | Shared UI pieces (cards, stars, avatar, price format) | [client/core/ui.js](client/core/ui.js) |
 | Front page, header, footer | [client/core/](client/core/) |

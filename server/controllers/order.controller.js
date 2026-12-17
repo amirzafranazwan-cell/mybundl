@@ -1,9 +1,17 @@
 import {Order, CartItem} from '../models/order.model'
+import Product from '../models/product.model'
 import errorHandler from './../helpers/dbErrorHandler'
 
 const create = async (req, res) => {
   try {
     req.body.order.user = req.profile
+    // set each item's seller from the database (never trust the browser for this)
+    const items = req.body.order.products || []
+    const ids = items.map(i => (i.product && i.product._id) || i.product)
+    const owners = await Product.find({_id: {$in: ids}}).select('_id owner')
+    const ownerOf = {}
+    owners.forEach(p => { ownerOf[String(p._id)] = p.owner })
+    items.forEach(i => { i.seller = ownerOf[String((i.product && i.product._id) || i.product)] })
     let order = new Order(req.body.order)
     let result = await order.save()
     res.status(200).json(result)
@@ -14,9 +22,10 @@ const create = async (req, res) => {
   }
 }
 
-const listByShop = async (req, res) => {
+// orders that contain at least one item sold by this user
+const listBySeller = async (req, res) => {
   try {
-    let orders = await Order.find({"products.shop": req.shop._id})
+    let orders = await Order.find({"products.seller": req.profile._id})
       .populate({path: 'products.product', select: '_id name price'})
       .sort('-created')
       .exec()
@@ -30,9 +39,11 @@ const listByShop = async (req, res) => {
 
 const update = async (req, res) => {
   try {
-    let order = await Order.updateOne({'products._id':req.body.cartItemId}, {
-        'products.$.status': req.body.status
-    })
+    // a seller can only change the status of their own items
+    let order = await Order.updateOne(
+      {products: {$elemMatch: {_id: req.body.cartItemId, seller: req.auth._id}}},
+      {'products.$.status': req.body.status}
+    )
       res.json(order)
   } catch (err){
     return res.status(400).json({
@@ -47,7 +58,7 @@ const getStatusValues = (req, res) => {
 
 const orderByID = async (req, res, next, id) => {
   try {
-    let order = await Order.findById(id).populate('products.product', 'name price').populate('products.shop', 'name').exec()
+    let order = await Order.findById(id).populate('products.product', 'name price').populate('products.seller', '_id name').exec()
     if (!order)
       return res.status('400').json({
         error: "Order not found"
@@ -80,7 +91,7 @@ const read = (req, res) => {
 
 export default {
   create,
-  listByShop,
+  listBySeller,
   update,
   getStatusValues,
   orderByID,

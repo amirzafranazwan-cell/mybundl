@@ -36,7 +36,7 @@ export default function OpenAuctions() {
           <h1 className="mb-page-title">Auctions</h1>
           <p style={{marginTop: 10}}>Bid on preloved pieces in real time. Ending soonest first.</p>
         </div>
-        {user && user.seller && <Link to="/auction/new" className="mb-btn green">Start an auction</Link>}
+        {user && <Link to="/auction/new" className="mb-btn green">Start an auction</Link>}
       </div>
 
       <div className="mb-chips" style={{marginBottom: 24}}>

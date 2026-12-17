@@ -56,7 +56,7 @@ const useStyles = makeStyles(theme => ({
   }
 }))
 
-export default function EditShop ({match}) {
+export default function EditAuction ({match}) {
   const classes = useStyles()
   const [auction, setAuction] = useState({
     itemName: '',

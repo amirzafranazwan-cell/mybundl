@@ -15,7 +15,7 @@ const create = (req, res, next) => {
       })
     }
     let product = new Product(fields)
-    product.shop= req.shop
+    product.owner = req.profile._id   // only the id: never send the user record back
     if(files.image){
       product.image.data = fs.readFileSync(files.image.path)
       product.image.contentType = files.image.type
@@ -33,7 +33,7 @@ const create = (req, res, next) => {
 
 const productByID = async (req, res, next, id) => {
   try {
-    let product = await Product.findById(id).populate('shop', '_id name').exec()
+    let product = await Product.findById(id).populate('owner', '_id name').exec()
     if (!product)
       return res.status('400').json({
         error: "Product not found"
@@ -73,6 +73,7 @@ const update = (req, res) => {
       })
     }
     let product = req.product
+    delete fields.owner
     product = extend(product, fields)
     product.updated = Date.now()
     if(files.image){
@@ -103,9 +104,9 @@ const remove = async (req, res) => {
   }
 }
 
-const listByShop = async (req, res) => {
+const listByOwner = async (req, res) => {
   try {
-    let products = await Product.find({shop: req.shop._id}).populate('shop', '_id name').select('-image')
+    let products = await Product.find({owner: req.profile._id}).sort('-created').populate('owner', '_id name').select('-image')
     res.json(products)
   } catch (err) {
     return res.status(400).json({
@@ -116,7 +117,7 @@ const listByShop = async (req, res) => {
 
 const listLatest = async (req, res) => {
   try {
-    let products = await Product.find({}).sort('-created').limit(5).populate('shop', '_id name').exec()
+    let products = await Product.find({}).sort('-created').limit(5).select('-image').populate('owner', '_id name').exec()
     res.json(products)
   } catch (err){
     return res.status(400).json({
@@ -127,7 +128,7 @@ const listLatest = async (req, res) => {
 
 const listRelated = async (req, res) => {
   try{
-    let products = await Product.find({ "_id": { "$ne": req.product }, "category": req.product.category}).limit(5).populate('shop', '_id name').exec()
+    let products = await Product.find({ "_id": { "$ne": req.product }, "category": req.product.category}).limit(5).select('-image').populate('owner', '_id name').exec()
     res.json(products)
   } catch (err){
     return res.status(400).json({
@@ -154,7 +155,7 @@ const list = async (req, res) => {
   if(req.query.category && req.query.category != 'All')
     query.category =  req.query.category
   try {
-    let products = await Product.find(query).populate('shop', '_id name').select('-image').exec()
+    let products = await Product.find(query).populate('owner', '_id name').select('-image').exec()
     res.json(products)
   } catch (err){
     return res.status(400).json({
@@ -194,15 +195,28 @@ const increaseQuantity = async (req, res, next) => {
   }
 }
 
+// only the person selling a product may edit or delete it
+const isOwner = (req, res, next) => {
+  const owner = req.product && req.product.owner
+  const ownerId = owner && owner._id ? owner._id : owner
+  if (!(req.auth && ownerId && String(ownerId) === String(req.auth._id))) {
+    return res.status(403).json({
+      error: "User is not authorized"
+    })
+  }
+  next()
+}
+
 export default {
   create,
+  isOwner,
   productByID,
   photo,
   defaultPhoto,
   read,
   update,
   remove,
-  listByShop,
+  listByOwner,
   listLatest,
   listRelated,
   listCategories,

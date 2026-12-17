@@ -34,7 +34,8 @@ const ProductSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   },
-  shop: {type: mongoose.Schema.ObjectId, ref: 'Shop'}
+  // the user who is selling it (no shops: the user's profile is their shop)
+  owner: {type: mongoose.Schema.ObjectId, ref: 'User'}
 })
 
 export default mongoose.model('Product', ProductSchema)

@@ -22,11 +22,9 @@ export const bannerStyle = (user, version) =>
     : {}
 export const bannerClass = (user) => (user && user.hasBanner ? '' : ' mb-pattern')
 
-// The seller of a product from the feed (product -> shop -> owner)
+// The person selling a product (product -> owner)
 export const sellerOf = (product) =>
-  (product && product.shop && product.shop.owner && product.shop.owner._id)
-    ? product.shop.owner
-    : null
+  (product && product.owner && product.owner._id) ? product.owner : null
 
 export function Avatar({name, size}) {
   const s = size || 36

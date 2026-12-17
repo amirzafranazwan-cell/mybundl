@@ -15,7 +15,7 @@ router.route('/api/auction/:auctionId')
   .get(auctionCtrl.read)
 
 router.route('/api/auctions/by/:userId')
-  .post(authCtrl.requireSignin, authCtrl.hasAuthorization, userCtrl.isSeller, auctionCtrl.create)
+  .post(authCtrl.requireSignin, authCtrl.hasAuthorization, auctionCtrl.create)
   .get(authCtrl.requireSignin, authCtrl.hasAuthorization, auctionCtrl.listBySeller)
 
 router.route('/api/auctions/:auctionId')
