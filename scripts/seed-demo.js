@@ -1,11 +1,13 @@
-// Creates a demo seller account with 8 items already for sale.
-// Safe to run again: it reuses the account and skips items that already exist.
+// Creates demo seller accounts with items already for sale:
+//   - Aina Demo (personal closet, 8 items)
+//   - 5 demo shops selling clothing and pants (5 items each)
+// Safe to run again: it reuses existing accounts and skips items that already exist.
 //
-//   node scripts/seed-demo.js           add the demo seller + items
-//   node scripts/seed-demo.js --remove  delete the demo seller and their items
+//   node scripts/seed-demo.js           add all demo sellers + items
+//   node scripts/seed-demo.js --remove  delete every demo seller and their items
 //
-// Uses MONGODB_URI from .env. Photos are free Unsplash photos (Unsplash License),
-// credited in scripts/demo-images/CREDITS.md.
+// Uses MONGODB_URI from .env. Every demo account's password is Demo@1234.
+// Photo sources are listed in scripts/demo-images/CREDITS.md.
 
 require('dotenv').config()
 const fs = require('fs')
@@ -13,38 +15,122 @@ const path = require('path')
 const crypto = require('crypto')
 const mongoose = require('mongoose')
 
-const DEMO = {
-  name: 'Aina Demo',
-  email: 'demo.seller@mybundl.test',
-  password: 'Demo@1234',
-  about: 'Demo seller account. Clearing out my closet: sneakers, denim and everyday basics.'
+const PASSWORD = 'Demo@1234'
+
+// shorthand for one listing
+// [name, image, category, price, condition ('used'|'new'), grade, measure [width, length] or shoe size, description, brand?, quantity?]
+const item = (name, image, category, price, condition, grade, size, description, brand, quantity) => {
+  const out = {name, image, category, price, condition, description, noDefects: true, quantity: quantity || 1}
+  if (condition === 'used') out.conditionGrade = grade
+  if (Array.isArray(size)) out.measure = {width: size[0], length: size[1]}
+  else if (size) out.shoeSize = size
+  if (brand) out.brand = brand
+  return out
 }
 
-const ITEMS = [
-  {name: 'Puma Smash white leather sneakers', image: 'sneaker-white.jpg', category: 'Shoes', brand: 'Puma',
-    price: 89, condition: 'used', conditionGrade: 'Excellent', noDefects: true, shoeSize: 'UK 8 / EU 42',
-    description: 'Clean white leather low-tops, worn a handful of times. Soles still thick, no yellowing.'},
-  {name: "Levi's trucker denim jacket", image: 'denim-jacket.jpg', category: 'Jackets', brand: "Levi's",
-    price: 120, condition: 'used', conditionGrade: 'Like New', noDefects: true, measure: {width: 22, length: 25},
-    description: 'Classic mid-wash trucker jacket. Fits true to size M, slightly boxy.'},
-  {name: 'Uniqlo white crew neck tee (2 pack)', image: 'tees-flatlay.jpg', category: 'T-Shirts', brand: 'Uniqlo',
-    price: 35, condition: 'new', noDefects: true, measure: {width: 20, length: 28},
-    description: 'Two plain white tees, bought the wrong size. Never worn, tags removed.'},
-  {name: 'Light wash straight leg jeans', image: 'jeans-stack.jpg', category: 'Jeans',
-    price: 45, condition: 'used', conditionGrade: 'Good', noDefects: true, measure: {width: 30, length: 40},
-    description: 'Light blue straight cut jeans. Waist 30, light fading on the knees from normal wear.'},
-  {name: 'Basic tee bundle (6 colours)', image: 'shirts-folded.jpg', category: 'T-Shirts',
-    price: 60, condition: 'used', conditionGrade: 'Excellent', noDefects: true, measure: {width: 21, length: 28},
-    description: 'Six plain tees: red, black, white, navy, maroon and mustard. Size M. Sold as a bundle.'},
-  {name: 'Brown waxed canvas tote bag', image: 'tote-table.jpg', category: 'Bags',
-    price: 55, condition: 'used', conditionGrade: 'Like New', noDefects: true,
-    description: 'Roomy tote that fits a 14 inch laptop. Waxed canvas, gets better with age.'},
-  {name: 'Bookshop canvas tote', image: 'tote-pole.jpg', category: 'Bags',
-    price: 20, condition: 'used', conditionGrade: 'Good', noDefects: true,
-    description: 'Sturdy cream canvas tote with printed logo. Great for groceries or class.'},
-  {name: '"But first, coffee" white tote', image: 'tote-white.jpg', category: 'Bags',
-    price: 15, condition: 'new', noDefects: true,
-    description: 'Unused white canvas tote with a coffee slogan print.'}
+const SELLERS = [
+  {
+    name: 'Aina Demo', email: 'demo.seller@mybundl.test', dir: '',
+    about: 'Demo seller account. Clearing out my closet: sneakers, denim and everyday basics.',
+    items: [
+      item('Puma Smash white leather sneakers', 'sneaker-white.jpg', 'Shoes', 89, 'used', 'Excellent', 'UK 8 / EU 42',
+        'Clean white leather low-tops, worn a handful of times. Soles still thick, no yellowing.', 'Puma'),
+      item("Levi's trucker denim jacket", 'denim-jacket.jpg', 'Jackets', 120, 'used', 'Like New', [22, 25],
+        'Classic mid-wash trucker jacket. Fits true to size M, slightly boxy.', "Levi's"),
+      item('Uniqlo white crew neck tee (2 pack)', 'tees-flatlay.jpg', 'T-Shirts', 35, 'new', null, [20, 28],
+        'Two plain white tees, bought the wrong size. Never worn, tags removed.', 'Uniqlo'),
+      item('Light wash straight leg jeans', 'jeans-stack.jpg', 'Jeans', 45, 'used', 'Good', [30, 40],
+        'Light blue straight cut jeans. Waist 30, light fading on the knees from normal wear.'),
+      item('Basic tee bundle (6 colours)', 'shirts-folded.jpg', 'T-Shirts', 60, 'used', 'Excellent', [21, 28],
+        'Six plain tees: red, black, white, navy, maroon and mustard. Size M. Sold as a bundle.'),
+      item('Brown waxed canvas tote bag', 'tote-table.jpg', 'Bags', 55, 'used', 'Like New', null,
+        'Roomy tote that fits a 14 inch laptop. Waxed canvas, gets better with age.'),
+      item('Bookshop canvas tote', 'tote-pole.jpg', 'Bags', 20, 'used', 'Good', null,
+        'Sturdy cream canvas tote with printed logo. Great for groceries or class.'),
+      item('"But first, coffee" white tote', 'tote-white.jpg', 'Bags', 15, 'new', null, null,
+        'Unused white canvas tote with a coffee slogan print.')
+    ]
+  },
+  {
+    name: 'Denim Den', email: 'denimden@mybundl.test', dir: 'shops',
+    about: 'Denim specialist. Hand-picked preloved jeans, jackets and denim shirts, washed and measured.',
+    items: [
+      item('Light wash straight-leg jeans', 'dd-1.jpg', 'Jeans', 49, 'used', 'Excellent', [31, 40],
+        'Classic light wash, straight leg, high rise. Waist 31. No rips or stains.'),
+      item('Black slim jeans', 'dd-2.jpg', 'Jeans', 45, 'used', 'Like New', [30, 39],
+        'Washed black slim fit with a little stretch. Waist 30. Colour still deep, no fading.'),
+      item('Baggy wide-leg jeans (vintage wash)', 'dd-3.jpg', 'Jeans', 65, 'used', 'Excellent', [32, 42],
+        'Dark vintage wash with faded thighs, very wide leg. Waist 32, long length for a stacked look.'),
+      item('Denim trucker jacket', 'dd-4.jpg', 'Jackets', 89, 'used', 'Excellent', [23, 25],
+        'Mid blue trucker jacket with chest pockets. Size L, fits relaxed.'),
+      item('Mid wash denim shirt', 'dd-5.jpg', 'Shirts', 42, 'used', 'Good', [22, 29],
+        'Soft mid-wash denim shirt, button front with chest pocket. Size M. Light natural fading.')
+    ]
+  },
+  {
+    name: 'Thrift Lane', email: 'thriftlane@mybundl.test', dir: 'shops',
+    about: 'Vintage and retro finds. Graphic tees, cords, cargos and old-school jackets.',
+    items: [
+      item('Vintage car graphic tee (grey)', 'tl-1.jpg', 'T-Shirts', 39, 'used', 'Good', [22, 28],
+        'Washed grey oversized tee with a vintage car print. Size L. Print has a nice worn-in crack.'),
+      item('Striped rugby polo (navy & yellow)', 'tl-2.jpg', 'Polo Shirts', 55, 'used', 'Excellent', [23, 27],
+        'Long sleeve rugby polo with navy and mustard stripes and a white collar. Size L.'),
+      item('Olive cargo pants', 'tl-3.jpg', 'Pants', 59, 'used', 'Excellent', [31, 41],
+        'Relaxed olive cargos with side pockets and button hems. Waist 31.'),
+      item('Corduroy pants (3 colours)', 'tl-4.jpg', 'Pants', 49, 'used', 'Like New', [30, 40],
+        'Wide-wale corduroy trousers in sage, brown and cream. Waist 30. Price is per pair.', null, 3),
+      item('Retro colour-block windbreaker', 'tl-5.jpg', 'Windbreakers', 75, 'used', 'Good', [25, 27],
+        'Navy and cream 90s windbreaker, full zip. Size XL, roomy fit. Light wear on the cuffs.')
+    ]
+  },
+  {
+    name: 'Streetwise', email: 'streetwise@mybundl.test', dir: 'shops',
+    about: 'Streetwear for campus. Oversized fits, joggers, parachute pants and varsity jackets.',
+    items: [
+      item('Oversized cream hoodie', 'sw-1.jpg', 'Hoodies', 69, 'used', 'Like New', [26, 28],
+        'Heavyweight cream hoodie, drop shoulder, kangaroo pocket. Size L oversized.'),
+      item('Oversized boxy tee (black)', 'sw-2.jpg', 'T-Shirts', 29, 'new', null, [24, 27],
+        'Thick cotton boxy fit tee in black. Size M fits like an L. Brand new.', null, 2),
+      item('Grey jogger sweatpants', 'sw-3.jpg', 'Pants', 39, 'used', 'Excellent', [30, 39],
+        'Soft heather grey joggers with elastic cuffs and drawstring waist. Size M.'),
+      item('Parachute pants (3 colours)', 'sw-4.jpg', 'Pants', 55, 'used', 'Like New', [30, 41],
+        'Nylon parachute pants with toggle hems in olive, black and stone. Size M. Price is per pair.', null, 3),
+      item('Brown varsity jacket', 'sw-5.jpg', 'Jackets', 110, 'used', 'Excellent', [24, 26],
+        'Wool-feel varsity bomber with cream sleeves and chenille letter patch. Size M.')
+    ]
+  },
+  {
+    name: 'Smart Casual Co.', email: 'smartcasual@mybundl.test', dir: 'shops',
+    about: 'Clean everyday pieces for class, presentations and interviews.',
+    items: [
+      item('White oxford shirt', 'sc-1.jpg', 'Shirts', 45, 'used', 'Like New', [22, 30],
+        'Crisp white button-down oxford, long sleeve. Size M. Ironed and ready.'),
+      item('Beige linen short sleeve shirt', 'sc-2.jpg', 'Shirts', 49, 'used', 'Excellent', [22, 28],
+        'Breathable linen-blend shirt with two chest pockets. Perfect for hot days. Size M.'),
+      item('Chino pants (3 colours)', 'sc-3.jpg', 'Pants', 45, 'used', 'Excellent', [31, 40],
+        'Slim straight chinos in stone, black and khaki. Waist 31. Price is per pair.', null, 3),
+      item('Grey pleated wide trousers', 'sc-4.jpg', 'Pants', 59, 'used', 'Like New', [30, 41],
+        'Charcoal pinstripe trousers with front pleats and a wide leg. Waist 30.'),
+      item('Black knit polo', 'sc-5.jpg', 'Polo Shirts', 52, 'used', 'Excellent', [21, 26],
+        'Textured knit polo with a short placket. Size M. Smart enough for presentations.')
+    ]
+  },
+  {
+    name: 'Kampus Basics', email: 'kampusbasics@mybundl.test', dir: 'shops',
+    about: 'Cheap student basics. Plain tees, sweatshirts, shorts and slacks for class.',
+    items: [
+      item('Plain white tee', 'kb-1.jpg', 'T-Shirts', 15, 'new', null, [21, 28],
+        'Plain white cotton tee, regular fit. Sizes S to XL available, message me.', null, 5),
+      item('White long sleeve tee', 'kb-2.jpg', 'Long Sleeves', 22, 'used', 'Like New', [20, 27],
+        'Plain white long sleeve tee, soft cotton. Size M. Great for layering.', null, 2),
+      item('Cream crewneck sweatshirt', 'kb-3.jpg', 'Sweatshirts', 35, 'used', 'Excellent', [24, 27],
+        'Cosy cream crewneck, slightly oversized. Size L. Perfect for cold lecture halls.'),
+      item('Basic sweat shorts', 'kb-4.jpg', 'Shorts', 18, 'used', 'Good', [30, 19],
+        'Drawstring sweat shorts in grey, white and black. Size M. Price is per pair.', null, 3),
+      item('Black slacks for class', 'kb-5.jpg', 'Pants', 32, 'used', 'Excellent', [30, 41],
+        'Black straight-leg slacks with front pleats. Waist 30. Ok for class and formal events.')
+    ]
+  }
 ]
 
 // same password hashing as server/models/user.model.js
@@ -55,43 +141,46 @@ const loose = (name, coll) => mongoose.model(name, new mongoose.Schema({}, {stri
 const User = loose('SeedUser', 'users')
 const Product = loose('SeedProduct', 'products')
 
+async function remove() {
+  for (const s of SELLERS) {
+    const user = await User.findOne({email: s.email})
+    if (!user) continue
+    const r = await Product.deleteMany({owner: user._id})
+    await User.deleteOne({_id: user._id})
+    console.log('Removed ' + s.name + ' and ' + r.deletedCount + ' items.')
+  }
+}
+
+async function seed() {
+  for (const s of SELLERS) {
+    let user = await User.findOne({email: s.email})
+    if (!user) {
+      const salt = makeSalt()
+      user = await User.create({name: s.name, email: s.email, salt: salt, hashed_password: hash(PASSWORD, salt),
+        seller: true, about: s.about, followers: [], following: [], ratings: [], created: new Date()})
+    }
+    let added = 0
+    for (const it of s.items) {
+      if (await Product.findOne({owner: user._id, name: it.name})) continue
+      const {image, ...fields} = it
+      await Product.create(Object.assign({}, fields, {
+        owner: user._id,
+        image: {data: fs.readFileSync(path.join(__dirname, 'demo-images', s.dir, image)), contentType: 'image/jpeg'},
+        created: new Date(),
+        updated: new Date()
+      }))
+      added++
+    }
+    console.log(s.name.padEnd(18) + s.email.padEnd(28) + added + ' new items (' + (s.items.length - added) + ' already there)')
+  }
+  console.log('Every demo account logs in with password ' + PASSWORD)
+}
+
 async function main() {
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is missing from .env')
   await mongoose.connect(process.env.MONGODB_URI, {useNewUrlParser: true, useUnifiedTopology: true})
-
-  if (process.argv.includes('--remove')) {
-    const user = await User.findOne({email: DEMO.email})
-    if (!user) return console.log('No demo seller found, nothing to remove.')
-    const r = await Product.deleteMany({owner: user._id})
-    await User.deleteOne({_id: user._id})
-    return console.log('Removed demo seller and ' + r.deletedCount + ' items.')
-  }
-
-  let user = await User.findOne({email: DEMO.email})
-  if (user) {
-    console.log('Demo seller already exists, reusing it.')
-  } else {
-    const salt = makeSalt()
-    user = await User.create({name: DEMO.name, email: DEMO.email, salt: salt, hashed_password: hash(DEMO.password, salt),
-      seller: true, about: DEMO.about, followers: [], following: [], ratings: [], created: new Date()})
-    console.log('Created demo seller ' + DEMO.email)
-  }
-
-  let added = 0
-  for (const item of ITEMS) {
-    if (await Product.findOne({owner: user._id, name: item.name})) continue
-    const {image, ...fields} = item
-    await Product.create(Object.assign({}, fields, {
-      quantity: 1,
-      owner: user._id,
-      image: {data: fs.readFileSync(path.join(__dirname, 'demo-images', image)), contentType: 'image/jpeg'},
-      created: new Date(),
-      updated: new Date()
-    }))
-    added++
-  }
-  console.log('Added ' + added + ' items (' + (ITEMS.length - added) + ' already there).')
-  console.log('Log in with ' + DEMO.email + ' / ' + DEMO.password)
+  if (process.argv.includes('--remove')) await remove()
+  else await seed()
 }
 
 main()
