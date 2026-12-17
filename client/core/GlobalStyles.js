@@ -1019,6 +1019,66 @@ body{background:var(--bg)}
 .mbp-empty h1{font:500 32px "Inter",Arial,sans-serif;margin:0 0 8px}
 .mbp-empty p{color:#7a7a7a;margin:0 0 24px}
 
+/* ---------- auction page (reuses the product page .mbp styles) ---------- */
+.mba .mbp-chip svg{font-size:14px;vertical-align:-2px;margin-right:2px}
+.mba-status{position:absolute;top:16px;left:16px;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:#fff;color:#111;font:600 11.5px "Inter",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 18px -8px rgba(0,0,0,.35)}
+.mba-status.live{background:#111;color:#fff}
+.mba-status.ended{background:#e9e7e3;color:#555}
+.mba-status i,.mba-live i{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.6);animation:mbaping 1.6s infinite}
+.mba-status.sm{top:10px;left:10px;padding:5px 10px;font-size:10px}
+@keyframes mbaping{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 8px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.mba-current{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:18px 20px;border-radius:16px;background:#f4f3f0}
+.mba-current small{display:block;font-size:11.5px;color:#7a7a7a;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.mba-current > div:first-child b{display:inline-block;font:600 34px/1 "Inter",Arial,sans-serif;letter-spacing:-.02em}
+.mba-current .lead{text-align:right}
+.mba-current .lead span{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.mba-ends{display:flex;align-items:center;gap:8px;font-size:13px;color:#555}
+.mba-ends svg{font-size:18px;color:#111}
+.mba-count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mba-count div{display:flex;flex-direction:column;align-items:center;padding:12px 4px;border:1px solid #ececec;border-radius:14px}
+.mba-count b{font:600 26px/1 "Inter",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mba-count small{margin-top:6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a}
+.mba-count.soon b{color:#dc2626}
+.mba-result{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#111;color:#fff;font-size:14px}
+.mba-result svg{color:#f5b301}
+.mba-bid{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid #111;border-radius:16px}
+.mba-bid label{font:600 13px "Inter",Arial,sans-serif}
+.mba-bid-row{display:flex;gap:10px}
+.mba-input{flex:1;display:flex;align-items:center;height:50px;padding:0 16px;border:1px solid #dcdcdc;border-radius:999px;transition:border-color .2s,box-shadow .2s}
+.mba-input:focus-within{border-color:#111;box-shadow:0 0 0 3px rgba(17,17,17,.08)}
+.mba-input span{font-weight:600;color:#7a7a7a;margin-right:8px}
+.mba-input input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:600 18px "Inter",Arial,sans-serif;color:#111}
+.mba-bid .mbp-btn:disabled{opacity:.4;cursor:not-allowed}
+.mba-quick{display:flex;gap:8px;flex-wrap:wrap}
+.mba-quick button{height:34px;padding:0 14px;border-radius:999px;border:1px solid #e0e0e0;background:#fff;font:500 12.5px "Inter",Arial,sans-serif;cursor:pointer;transition:all .2s}
+.mba-quick button:hover,.mba-quick button.on{background:#111;color:#fff;border-color:#111}
+.mba-hint{font-size:12px;color:#8a8a8a}
+.mba-hint.err{color:#dc2626;font-weight:500}
+.mba-leading{margin:0;padding:8px 12px;border-radius:10px;background:#ecfdf3;color:#166534;font-size:12.5px;font-weight:500}
+.mba-history{margin-top:64px}
+.mba-history-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mba-history h2{margin:0;font:500 24px "Inter",Arial,sans-serif;letter-spacing:-.01em}
+.mba-live{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:#fef2f2;color:#b91c1c;font-size:11.5px;font-weight:600}
+.mba-bids{list-style:none;margin:0;padding:0;border:1px solid #ececec;border-radius:16px;overflow:hidden;max-height:520px;overflow-y:auto}
+.mba-bids li{display:grid;grid-template-columns:36px 1fr auto auto;gap:16px;align-items:center;padding:12px 18px;border-top:1px solid #f0f0f0}
+.mba-bids li:first-child{border-top:0}
+.mba-bids li.top{background:#f8f7f4}
+.mba-bids li.fresh{animation:mbafresh 1.6s ease}
+@keyframes mbafresh{0%{background:#fef3c7;transform:translateY(-8px);opacity:0}15%{opacity:1;transform:none}100%{background:#f8f7f4}}
+.mba-bids .rank{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#f0efeb;font-size:12px;font-weight:600;color:#555}
+.mba-bids li.top .rank{background:#111;color:#fff}
+.mba-bids .who{display:flex;align-items:center;gap:12px;min-width:0;color:#111}
+.mba-bids .who b{font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mba-bids a.who:hover b{text-decoration:underline}
+.mba-bids .when{font-size:12.5px;color:#8a8a8a;white-space:nowrap}
+.mba-bids .amt{display:flex;align-items:center;gap:8px;font:600 15.5px "Inter",Arial,sans-serif;white-space:nowrap;justify-self:end}
+.mba-bids .amt em{font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#111;color:#fff}
+.mba-nobids{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px;border:1px dashed #d4d4d4;border-radius:16px;color:#555}
+.mba-card-img{position:relative}
+.mba-card-img .mbp-fit{aspect-ratio:1;border-radius:14px}
+.mba-left{position:absolute;right:10px;bottom:10px;z-index:2;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.92);font-size:11.5px;font-weight:600;color:#111}
+.mba-card .price small{font-size:11px;font-weight:500;color:#8a8a8a}
+
 @media (max-width:1024px){
   .mbp-main{grid-template-columns:1fr 1fr;gap:22px}
   .mbp-reviews-grid{grid-template-columns:auto 1fr;gap:28px}
@@ -1040,6 +1100,12 @@ body{background:var(--bg)}
   .mbp-arrow.right{right:14px}
   .mbp-review-card .dots{display:none}
   .mbp-related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .mba-current > div:first-child b{font-size:28px}
+  .mba-count b{font-size:22px}
+  .mba-bid-row{flex-direction:column}
+  .mba-bids li{grid-template-columns:28px 1fr auto;gap:10px;padding:12px 14px}
+  .mba-bids .when{grid-column:2;grid-row:2;margin-top:-6px;padding-left:48px}
+  .mba-history{margin-top:44px}
 }
 
 /* =========================================================

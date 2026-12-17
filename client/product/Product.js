@@ -29,7 +29,7 @@ const daysAgo = (date) => {
 const niceDate = (date) => new Date(date).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'})
 
 // Photo that is never cropped: the same photo, blurred, fills the empty space behind it.
-function FitPhoto({src, alt, className}) {
+export function FitPhoto({src, alt, className}) {
   return (
     <div className={'mbp-fit ' + (className || '')}>
       <img className="bg" src={src} alt="" aria-hidden="true"/>

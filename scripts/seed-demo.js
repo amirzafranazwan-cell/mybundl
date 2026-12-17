@@ -1,6 +1,7 @@
 // Creates demo seller accounts with items already for sale:
 //   - Aina Demo (personal closet, 8 items)
 //   - 5 demo shops selling clothing and pants (5 items each)
+//   - 4 live auctions from the shops, with bids from the other demo accounts
 // Safe to run again: it reuses existing accounts and skips items that already exist.
 //
 //   node scripts/seed-demo.js           add all demo sellers + items
@@ -133,6 +134,29 @@ const SELLERS = [
   }
 ]
 
+// Live demo auctions. Ends are counted from when the script runs; running it
+// again pushes ended demo auctions forward so there are always live ones.
+// bids: [bidder email, amount, hours ago], newest first
+const H = 3600000
+const AUCTIONS = [
+  {seller: 'denimden@mybundl.test', itemName: 'Vintage wash wide-leg jeans (auction)', image: 'shops/dd-3.jpg',
+    startingBid: 30, endsIn: 3 * 24 * H,
+    description: 'Dark vintage wash, super wide leg, faded thighs. Waist 32. Highest bid takes it.',
+    bids: [['streetwise@mybundl.test', 48, 2], ['kampusbasics@mybundl.test', 42, 9], ['streetwise@mybundl.test', 36, 20], ['thriftlane@mybundl.test', 31, 30]]},
+  {seller: 'thriftlane@mybundl.test', itemName: '90s colour-block windbreaker', image: 'shops/tl-5.jpg',
+    startingBid: 40, endsIn: 2 * 24 * H + 5 * H,
+    description: 'Navy and cream retro windbreaker, full zip, size XL. A true 90s piece.',
+    bids: [['smartcasual@mybundl.test', 57, 1], ['denimden@mybundl.test', 52, 6], ['demo.seller@mybundl.test', 45, 14]]},
+  {seller: 'streetwise@mybundl.test', itemName: 'Brown varsity jacket with letter patch', image: 'shops/sw-5.jpg',
+    startingBid: 60, endsIn: 5 * 24 * H,
+    description: 'Varsity bomber with cream sleeves and a chenille B patch. Size M, barely worn.',
+    bids: [['kampusbasics@mybundl.test', 72, 3], ['thriftlane@mybundl.test', 65, 11]]},
+  {seller: 'smartcasual@mybundl.test', itemName: 'Pinstripe pleated wide trousers', image: 'shops/sc-4.jpg',
+    startingBid: 25, endsIn: 26 * H,
+    description: 'Charcoal pinstripe with front pleats and a wide leg. Waist 30. Starting low!',
+    bids: []}
+]
+
 // same password hashing as server/models/user.model.js
 const makeSalt = () => Math.round((new Date().valueOf() * Math.random())) + ''
 const hash = (password, salt) => crypto.createHmac('sha1', salt).update(password).digest('hex')
@@ -140,14 +164,44 @@ const hash = (password, salt) => crypto.createHmac('sha1', salt).update(password
 const loose = (name, coll) => mongoose.model(name, new mongoose.Schema({}, {strict: false, collection: coll}))
 const User = loose('SeedUser', 'users')
 const Product = loose('SeedProduct', 'products')
+const Auction = loose('SeedAuction', 'auctions')
 
 async function remove() {
   for (const s of SELLERS) {
     const user = await User.findOne({email: s.email})
     if (!user) continue
     const r = await Product.deleteMany({owner: user._id})
+    const a = await Auction.deleteMany({seller: user._id})
     await User.deleteOne({_id: user._id})
-    console.log('Removed ' + s.name + ' and ' + r.deletedCount + ' items.')
+    console.log('Removed ' + s.name + ', ' + r.deletedCount + ' items and ' + a.deletedCount + ' auctions.')
+  }
+}
+
+async function seedAuctions() {
+  const ids = {}
+  for (const s of SELLERS) {
+    const u = await User.findOne({email: s.email}).select('_id')
+    if (u) ids[s.email] = u._id
+  }
+  const now = Date.now()
+  for (const a of AUCTIONS) {
+    const sellerId = ids[a.seller]
+    if (!sellerId) continue
+    const existing = await Auction.findOne({seller: sellerId, itemName: a.itemName}).select('bidEnd')
+    if (existing) {
+      if (new Date(existing.get('bidEnd')) <= new Date()) {
+        await Auction.updateOne({_id: existing._id}, {bidEnd: new Date(now + a.endsIn)})
+        console.log('Auction "' + a.itemName + '" had ended: extended')
+      }
+      continue
+    }
+    await Auction.create({
+      itemName: a.itemName, description: a.description, startingBid: a.startingBid, seller: sellerId,
+      image: {data: fs.readFileSync(path.join(__dirname, 'demo-images', a.image)), contentType: 'image/jpeg'},
+      created: new Date(now - 2 * 24 * H), bidStart: new Date(now - 2 * 24 * H), bidEnd: new Date(now + a.endsIn),
+      bids: a.bids.filter(b => ids[b[0]]).map(b => ({bidder: ids[b[0]], bid: b[1], time: new Date(now - b[2] * H)}))
+    })
+    console.log('Auction "' + a.itemName + '" added with ' + a.bids.length + ' bids')
   }
 }
 
@@ -173,6 +227,7 @@ async function seed() {
     }
     console.log(s.name.padEnd(18) + s.email.padEnd(28) + added + ' new items (' + (s.items.length - added) + ' already there)')
   }
+  await seedAuctions()
   console.log('Every demo account logs in with password ' + PASSWORD)
 }
 
