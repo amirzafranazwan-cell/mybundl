@@ -220,8 +220,11 @@ img{display:block;max-width:100%}
 .mb-pcard.sold .mb-pcard-media img{filter:grayscale(1);opacity:.55}
 .mb-pcard.sold .mb-pcard-price{text-decoration:line-through;color:var(--muted);border-color:var(--line);background:transparent}
 @media (max-width:600px){
-  .mb-pgrid{grid-template-columns:repeat(2,1fr);gap:12px}
-  .mb-pcard{padding:6px}
+  /* minmax(0,1fr): long item names must not push the second column off screen */
+  .mb-pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .mb-pcard{padding:6px;min-width:0}
+  .mb-pcard:hover{transform:none;box-shadow:none}
+  .mb-pcard-tags span{max-width:100%;letter-spacing:.1em;padding:4px 6px}
   .mb-pcard-body{padding:10px 2px 2px}
   .mb-pcard-body h3{font-size:14px}
   .mb-pcard-body p{display:none}
@@ -1189,11 +1192,23 @@ body{background:var(--bg)}
   .mb-band{grid-template-columns:1fr;padding:32px 24px}
   .mb-hero-copy{padding:36px 24px}
   .mb-card-actions{grid-template-columns:1fr}
-  .mb-profile-banner{height:180px}
-  .mb-profile-head{grid-template-columns:1fr;padding:0 12px;margin-top:-48px}
-  .mb-profile-about,.mb-rate{margin-left:12px;margin-right:12px;padding-left:0}
-  .mb-stats{margin:20px 12px 0;flex-wrap:wrap}
-  .mb-stats > div{flex:1 1 45%}
+  /* profile: everything lines up with the banner on the 16px page gutter */
+  .mb-profile-banner{height:170px}
+  .mb-profile-head{grid-template-columns:1fr;gap:14px;padding:0 0 0 12px;margin-top:-48px}
+  .mb-profile-head > *:not(:first-child){margin-left:-12px}
+  .mb-profile-name{font-size:34px;overflow-wrap:anywhere}
+  .mb-profile-actions{padding-bottom:0}
+  .mb-profile-actions .mb-btn{flex:1 1 auto;justify-content:center}
+  .mb-profile-about{padding:16px 0 0;margin:0}
+  .mb-stats{display:grid;grid-template-columns:1fr 1fr;margin:20px 0 0}
+  .mb-stats > div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 16px;min-width:0}
+  .mb-stats > div:nth-child(2n){border-right:0}
+  .mb-stats > div:nth-last-child(-n+2){border-bottom:0}
+  .mb-rate{margin:12px 0 0;padding:12px 14px;width:auto;flex-wrap:wrap}
+  /* tabs scroll sideways instead of widening the page */
+  .mb-tabs{overflow-x:auto;scrollbar-width:none;margin:28px 0 18px;padding:0;gap:0}
+  .mb-tabs::-webkit-scrollbar{display:none}
+  .mb-tabs button{flex:0 0 auto;padding:12px 12px;letter-spacing:.12em}
   .mb-footer-grid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:480px){
