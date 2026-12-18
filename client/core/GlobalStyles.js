@@ -1083,6 +1083,17 @@ body{background:var(--bg)}
 .mba-card-img .mbp-fit{aspect-ratio:1;border-radius:14px}
 .mba-left{position:absolute;right:10px;bottom:10px;z-index:2;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.92);font-size:11.5px;font-weight:600;color:#111}
 .mba-card .price small{font-size:11px;font-weight:500;color:#8a8a8a}
+/* free item page (reuses the product/auction page styles) */
+.mba-status.free{background:#166534;color:#fff}
+.mbp-chip.free{background:#ecfdf3;border-color:#bbe5c8;color:#166534}
+.mbd-free{color:#166534}
+.mbd-pickup{padding:14px 16px;border-radius:14px;background:#ecfdf3;color:#14532d;font-size:14px}
+.mbd-pickup b{display:flex;align-items:center;gap:6px;font-weight:600}
+.mbd-pickup b svg{font-size:18px}
+.mbd-pickup p{margin:6px 0 0;white-space:pre-line;line-height:1.5}
+.mbd-pickup a{color:inherit}
+.mbd-notice{margin:0;padding:10px 14px;border-radius:12px;background:#f4f3f0;font-size:13.5px;font-weight:500}
+.mbp-btn[aria-disabled="true"]{opacity:.55;cursor:default;pointer-events:none}
 
 @media (max-width:1024px){
   .mbp-main{grid-template-columns:1fr 1fr;gap:22px}
@@ -1092,6 +1103,11 @@ body{background:var(--bg)}
 }
 @media (max-width:760px){
   .mbp-wrap{padding:16px 16px 56px}
+  /* breadcrumb stays on one line and scrolls sideways if it is long */
+  .mbp-crumbs{white-space:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
+  .mbp-crumbs::-webkit-scrollbar{display:none}
+  .mbp-crumbs > *{flex-shrink:0}
+  .mbp-seller .who span{white-space:nowrap}
   .mbp-main{grid-template-columns:1fr}
   .mbp-fit.main{max-height:none}
   .mbp-title{font-size:24px}
