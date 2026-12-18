@@ -45,3 +45,14 @@ original owners and are NOT licensed for public use: replace them before MyBundl
 | kb-3.jpg | https://www.pinterest.com/pin/812125745348608977/ |
 | kb-4.jpg | https://www.pinterest.com/pin/539657967862553545/ |
 | kb-5.jpg | https://www.pinterest.com/pin/369787819421641658/ |
+
+## Free item photos (`free/`)
+
+Free Unsplash photos (Unsplash License).
+
+| File | Photographer | Source |
+|---|---|---|
+| old-sneakers.jpg | The DK Photography | https://unsplash.com/photos/NUoPWImmjCU |
+| sweaters.jpg | Katya Azimova | https://unsplash.com/photos/05O5v_aBkO0 |
+| cap.jpg | Jacob Boavista | https://unsplash.com/photos/s6-y3Nv3bc0 |
+| flannel.jpg | Jonathan Adams | https://unsplash.com/photos/9T9GTfGAHa8 |

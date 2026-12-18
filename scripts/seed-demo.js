@@ -2,6 +2,7 @@
 //   - Aina Demo (personal closet, 8 items)
 //   - 5 demo shops selling clothing and pants (5 items each)
 //   - 4 live auctions from the shops, with bids from the other demo accounts
+//   - 4 free items ("Giving") from Aina Demo
 // Safe to run again: it reuses existing accounts and skips items that already exist.
 //
 //   node scripts/seed-demo.js           add all demo sellers + items
@@ -169,6 +170,36 @@ const loose = (name, coll) => mongoose.model(name, new mongoose.Schema({}, {stri
 const User = loose('SeedUser', 'users')
 const Product = loose('SeedProduct', 'products')
 const Auction = loose('SeedAuction', 'auctions')
+const Donation = loose('SeedDonation', 'donations')
+
+// Free items ("Giving") from Aina Demo's closet. Photos: free Unsplash photos.
+const DONATIONS = [
+  {name: 'Puma white sneakers (well worn)', image: 'free/old-sneakers.jpg', category: 'Shoes', size: 'UK 7 / EU 41',
+    condition: 'Fair (some wear)', description: 'Comfy white sneakers, creased on the toes but still lots of walking left. Free to anyone who needs them.'},
+  {name: 'Bundle of knit sweaters', image: 'free/sweaters.jpg', category: 'Sweaters / Knitwear', size: 'M to L',
+    condition: 'Good', description: 'Five warm knit sweaters in brown and cream tones. Great for cold lecture halls. Taking all is fine.'},
+  {name: 'Black adidas cap', image: 'free/cap.jpg', category: 'Accessories', size: 'Adjustable',
+    condition: 'Good', description: "Black cap with embroidered logo. I don't wear caps anymore."},
+  {name: 'Flannel shirts (pick one)', image: 'free/flannel.jpg', category: 'Shirts', size: 'S, M and L',
+    condition: 'Like new', description: 'A few plaid flannel shirts I no longer wear. Message me which one you want.'}
+]
+const PICKUP = 'Pick up at the UTHM main library lobby, weekdays after 5pm. Message me first.'
+
+async function seedDonations() {
+  const donor = await User.findOne({email: 'demo.seller@mybundl.test'}).select('_id')
+  if (!donor) return
+  let added = 0
+  for (const d of DONATIONS) {
+    if (await Donation.findOne({donor: donor._id, name: d.name})) continue
+    const {image, ...fields} = d
+    await Donation.create(Object.assign({}, fields, {
+      pickup: PICKUP, status: 'available', donor: donor._id, created: new Date(), updated: new Date(),
+      image: {data: fs.readFileSync(path.join(__dirname, 'demo-images', image)), contentType: 'image/jpeg'}
+    }))
+    added++
+  }
+  console.log('Free items: ' + added + ' new (' + (DONATIONS.length - added) + ' already there)')
+}
 
 async function remove() {
   for (const s of SELLERS) {
@@ -176,6 +207,7 @@ async function remove() {
     if (!user) continue
     const r = await Product.deleteMany({owner: user._id})
     const a = await Auction.deleteMany({seller: user._id})
+    await Donation.deleteMany({donor: user._id})
     await User.deleteOne({_id: user._id})
     console.log('Removed ' + s.name + ', ' + r.deletedCount + ' items and ' + a.deletedCount + ' auctions.')
   }
@@ -235,6 +267,7 @@ async function seed() {
     console.log(s.name.padEnd(18) + s.email.padEnd(28) + added + ' new items (' + (s.items.length - added) + ' already there)')
   }
   await seedAuctions()
+  await seedDonations()
   console.log('Every demo account logs in with password ' + PASSWORD)
 }
 
