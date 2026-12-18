@@ -22,8 +22,11 @@ export function DonationCard({donation, hideDonor}) {
     <Link to={'/donation/' + donation._id} className={'mb-card' + (gone ? ' mb-soldout' : '')}>
       <div className="mb-card-media">
         <img src={donationImage(donation)} alt={donation.name} loading="lazy"/>
-        <span className={'mb-tag left ' + s.cls}>{s.label}</span>
-        {donation.size && <span className="mb-tag">Size {donation.size}</span>}
+        {/* one row: status on the left, size on the right; size shortens with "…" instead of overlapping */}
+        <div className="mb-card-tags">
+          <span className={'mb-tag status ' + s.cls}>{s.label}</span>
+          {donation.size && <span className="mb-tag size" title={'Size ' + donation.size}>Size {donation.size}</span>}
+        </div>
       </div>
       <div className="mb-card-body">
         <h3 className="mb-card-title">{donation.name}</h3>

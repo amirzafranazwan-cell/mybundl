@@ -108,6 +108,14 @@ img{display:block;max-width:100%}
 .mb-card:hover .mb-card-media img{transform:scale(1.04)}
 .mb-card-media .mb-tag{position:absolute;top:10px;right:10px}
 .mb-card-media .mb-tag.left{right:auto;left:10px}
+/* tags that share one row (free item cards) */
+.mb-card-media .mb-card-tags{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none;z-index:1}
+.mb-card-media .mb-card-tags .mb-tag{position:static;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-card-media .mb-card-tags .mb-tag.status{flex-shrink:0}
+@media (max-width:600px){
+  .mb-card-media .mb-card-tags{top:8px;left:8px;right:8px;gap:4px}
+  .mb-card-media .mb-card-tags .mb-tag{padding:4px 6px;letter-spacing:.08em;font-size:9.5px}
+}
 .mb-card-body{padding:12px 4px 0;display:flex;flex-direction:column;gap:6px;flex:1}
 .mb-card-title{font:600 15px var(--sans);margin:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mb-card-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
